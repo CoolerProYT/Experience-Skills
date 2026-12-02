@@ -10,6 +10,7 @@ import com.coolerpromc.experienceskills.Constants;
 public class ModGeneralConfig {
     public static ConfigSpec CONFIG;
 
+    public static ConfigValue<Boolean> DIRECT_XP;
     public static ConfigValue<Double> SHARED_XP_FRACTION;
     public static ConfigValue<Double> SHARED_XP_RADIUS;
     public static ConfigValue<Boolean> TRANSFER_ENABLED;
@@ -24,6 +25,9 @@ public class ModGeneralConfig {
     public static void init(){
         ConfigBuilder builder = ConfigSpec.builder(Constants.MODID, ConfigFormat.JSON5).side(ConfigSide.COMMON).suffix("general")
             .comment("General Experience Skills settings that apply to every skill.");
+
+        DIRECT_XP = builder.defineBoolean("directXp", false,
+            "Add experience earned from actions straight to the skill instead of spawning orbs. Death drops and thrown bottles still use orbs.");
 
         SHARED_XP_FRACTION = builder.defineDouble("sharedXp.fraction", 0.0, 0.0, 1.0,
             "When a player collects skill experience, nearby players also receive this fraction of it (the collector keeps the full amount). 0 turns sharing off.");

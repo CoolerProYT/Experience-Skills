@@ -1,3 +1,6 @@
-## 26.1.2.13
+## 26.1.2.14
+### Added
+- General config option `directXp` (off by default) to add experience earned from actions straight to the skill instead of spawning orbs.
+
 ### Fixed
-- Crops harvested with right-click harvest mods such as Right Click Harvest now count toward the Crops Harvested stat (Farming XP) and benefit from Harvest Luck (#5).
+- Skill experience orbs no longer set off sculk sensors.
