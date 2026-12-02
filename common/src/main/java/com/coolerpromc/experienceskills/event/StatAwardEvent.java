@@ -3,6 +3,7 @@ package com.coolerpromc.experienceskills.event;
 import com.coolerpromc.experienceskills.api.event.StatEvents;
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.coolerpromc.experienceskills.api.ExperienceSkillsAPI;
+import com.coolerpromc.experienceskills.config.ModGeneralConfig;
 import com.coolerpromc.experienceskills.config.value.SkillsConfig;
 import com.coolerpromc.experienceskills.config.value.WeightedStat;
 import com.coolerpromc.experienceskills.skill.SkillManager;
@@ -57,7 +58,12 @@ public class StatAwardEvent {
 
                 long points = (after - before) * config.xpPointToAward();
                 int amount = SkillManager.modifyGain(player, type, (int) Math.min(points, Integer.MAX_VALUE));
-                if (amount > 0){
+                if (amount <= 0) continue;
+
+                if (ModGeneralConfig.DIRECT_XP.get()){
+                    SkillManager.addPoints(player, type, amount, true);
+                    SkillManager.shareWithNearby(player, type, amount);
+                } else {
                     ModExperienceOrb.award(player.level(), player.position(), amount, type);
                 }
             }
