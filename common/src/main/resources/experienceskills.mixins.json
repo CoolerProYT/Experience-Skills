@@ -12,7 +12,8 @@
     "FoodPropertiesMixin",
     "LivingEntityMixin",
     "VillagerMixin",
-    "RandomizableContainerMixin"
+    "RandomizableContainerMixin",
+    "SculkSensorBlockMixin"
   ],
   "server": [],
   "injectors": {

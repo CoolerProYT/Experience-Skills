@@ -128,6 +128,7 @@ Settings that apply to every skill live in `config/experienceskills-general.json
 
 | Setting | Default | Description |
 | --- | --- | --- |
+| `directXp` | `false` | Add experience earned from actions straight to the skill instead of spawning orbs. Experience dropped on death and thrown bottles still use orbs. |
 | `sharedXp.fraction` | `0.0` | When a player collects skill experience, nearby players also get this fraction of it, on average (a share worth part of a point is sometimes rounded up, sometimes down). `0` turns sharing off. |
 | `sharedXp.radius` | `16.0` | How close, in blocks, another player must be to get a share. |
 | `transfer.enabled` | `true` | Whether players can move experience between their skills. |

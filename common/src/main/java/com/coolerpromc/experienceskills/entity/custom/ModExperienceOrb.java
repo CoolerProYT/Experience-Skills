@@ -60,6 +60,12 @@ public class ModExperienceOrb extends Entity {
         return Entity.MovementEmission.NONE;
     }
 
+    // Landing and bouncing emit game events regardless of getMovementEmission.
+    @Override
+    public boolean dampensVibrations() {
+        return true;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         entityData.define(DATA_VALUE, 0);
