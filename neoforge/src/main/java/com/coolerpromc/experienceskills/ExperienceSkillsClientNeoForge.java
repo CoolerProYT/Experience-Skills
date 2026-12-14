@@ -5,13 +5,13 @@ import com.coolerpromc.experienceskills.platform.ServicesClient;
 import com.coolerpromc.experienceskills.platform.client.NeoForgeKeyHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.apache.logging.log4j.util.Lazy;
@@ -24,9 +24,15 @@ public class ExperienceSkillsClientNeoForge {
     }
 
     @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        ExperienceSkillsClient.initRenderer();
-        ServicesClient.REGISTRY.applyEntityRendererRegistrations(event::registerEntityRenderer);
+    public static void onRegister(RegisterEvent event) {
+        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
+            ExperienceSkillsClient.initRenderer();
+            ServicesClient.REGISTRY.applyEntityRendererRegistrations(helper::register);
+        });
+        event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> {
+            ExperienceSkillsClient.initItemTintSource();
+            ServicesClient.REGISTRY.applyItemTintSourceRegistrations(helper::register);
+        });
     }
 
     @SubscribeEvent
@@ -45,11 +51,5 @@ public class ExperienceSkillsClientNeoForge {
     @SubscribeEvent
     public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         ClientTickEvent.onClientTickEnd(Minecraft.getInstance());
-    }
-
-    @SubscribeEvent
-    public static void onRegisterColorHandlersItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-        ExperienceSkillsClient.initItemTintSource();
-        ServicesClient.REGISTRY.applyItemTintSourceRegistrations(event::register);
     }
 }

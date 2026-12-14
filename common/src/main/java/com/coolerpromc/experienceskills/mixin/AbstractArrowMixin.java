@@ -24,7 +24,7 @@ public abstract class AbstractArrowMixin {
 
     @ModifyArg(
         method = "onHitEntity",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(DDD)D", ordinal = 0),
+        at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D", ordinal = 0),
         index = 0
     )
     private double scaleArrowDamage(double damage){

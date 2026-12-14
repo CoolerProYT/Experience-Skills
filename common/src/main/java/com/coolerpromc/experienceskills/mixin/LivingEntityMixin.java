@@ -6,13 +6,14 @@ import com.coolerpromc.experienceskills.platform.Services;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
 import com.coolerpromc.experienceskills.util.ISavedHealthHolder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.tags.TagKey;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.Fluid;
+import java.util.List;
 import net.minecraft.world.level.storage.ValueInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -96,7 +97,7 @@ public abstract class LivingEntityMixin implements ISavedHealthHolder {
     }
 
     @Inject(method = "jumpInLiquid", at = @At("RETURN"))
-    private void modifyDelta(TagKey<Fluid> type, CallbackInfo ci){
+    private void modifyDelta(List<Holder<Fluid>> fluids, CallbackInfo ci){
         LivingEntity self = (LivingEntity)(Object) this;
         self.setDeltaMovement(self.getDeltaMovement().add(0.0D, (double)0.04F * self.getAttributeValue(ModAttributes.SWIM_SPEED.holder()), 0.0D));
     }

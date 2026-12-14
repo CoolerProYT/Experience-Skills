@@ -7,16 +7,17 @@ import com.coolerpromc.experienceskills.client.model.tint.ExperienceBottleBorder
 import com.coolerpromc.experienceskills.client.model.tint.ExperienceBottleTintSource;
 import com.coolerpromc.experienceskills.client.renderer.entity.ModExperienceOrbRenderer;
 import com.coolerpromc.experienceskills.entity.ModEntities;
+import com.coolerpromc.experienceskills.entity.custom.ModExperienceOrb;
+import com.coolerpromc.experienceskills.entity.custom.ModThrownExperienceBottle;
 import com.coolerpromc.experienceskills.key.ModKeyMappings;
 import com.coolerpromc.experienceskills.platform.ServicesClient;
 import com.coolerpromc.experienceskills.platform.services.client.IClientRegistryHelper;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 
 import java.util.Objects;
 
@@ -35,9 +36,15 @@ public class ExperienceSkillsClient {
 
     public static void initRenderer(){
         ExperienceTypeRegistry.REGISTERED_TYPES.forEach((s, registryHolder) -> {
-            registerEntityRenderer(Objects.requireNonNull(ModEntities.byName(s)).get(), ModExperienceOrbRenderer::new);
+            // Client registries reject one value under two ids, so every orb type gets its own provider instance.
+            registerEntityRenderer(Objects.requireNonNull(ModEntities.byName(s)).id(), new EntityRendererProvider<ModExperienceOrb>() {
+                @Override
+                public EntityRenderer<ModExperienceOrb, ?> create(EntityRendererProvider.Context context) {
+                    return new ModExperienceOrbRenderer<>(context);
+                }
+            });
         });
-        registerEntityRenderer(ModEntities.EXPERIENCE_BOTTLE.get(), ThrownItemRenderer::new);
+        registerEntityRenderer(ModEntities.EXPERIENCE_BOTTLE.id(), (EntityRendererProvider<ModThrownExperienceBottle>) ThrownItemRenderer::new);
     }
 
     public static void initGuiLayer(){
@@ -49,8 +56,8 @@ public class ExperienceSkillsClient {
         registerItemTintSource(Constants.id("experience_bottle_border"), ExperienceBottleBorderTintSource.MAP_CODEC);
     }
 
-    private static <T extends Entity> void registerEntityRenderer(EntityType<T> entityType, EntityRendererProvider<T> provider){
-        ServicesClient.REGISTRY.registerEntityRenderer(entityType, provider);
+    private static void registerEntityRenderer(Identifier entityTypeId, EntityRendererProvider<?> provider){
+        ServicesClient.REGISTRY.registerEntityRenderer(entityTypeId, provider);
     }
 
     private static void registerGuiLayer(Identifier id, IClientRegistryHelper.ModGuiLayer layer){

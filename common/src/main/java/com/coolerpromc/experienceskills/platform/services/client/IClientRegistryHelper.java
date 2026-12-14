@@ -1,16 +1,13 @@
 package com.coolerpromc.experienceskills.platform.services.client;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 
 public interface IClientRegistryHelper {
-    <T extends Entity> void registerEntityRenderer(EntityType<T> entityType, EntityRendererProvider<T> provider);
+    void registerEntityRenderer(Identifier entityTypeId, EntityRendererProvider<?> provider);
     void registerGuiLayer(Identifier id, ModGuiLayer layer);
     void registerItemTintSource(Identifier id, MapCodec<? extends ItemTintSource> mapCodec);
 
@@ -19,7 +16,7 @@ public interface IClientRegistryHelper {
     void applyItemTintSourceRegistrations(ItemTintSourceRegistrar registrar);
 
     interface EntityRendererRegistrar {
-        <T extends Entity> void register(EntityType<T> entityType, EntityRendererProvider<T> provider);
+        void register(Identifier entityTypeId, EntityRendererProvider<?> provider);
     }
     interface GuiLayerRegistrar {
         void register(Identifier id, ModGuiLayer layer);
@@ -30,6 +27,6 @@ public interface IClientRegistryHelper {
 
     @FunctionalInterface
     interface ModGuiLayer {
-        void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+        void render(GuiGraphicsExtractor graphics);
     }
 }

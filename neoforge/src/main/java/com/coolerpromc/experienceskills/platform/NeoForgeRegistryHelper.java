@@ -4,9 +4,7 @@ import com.coolerpromc.experienceskills.Constants;
 import com.coolerpromc.experienceskills.platform.services.IRegistryHelper;
 import com.coolerpromc.experienceskills.platform.util.CreativeTabOutput;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
-import com.mojang.brigadier.arguments.ArgumentType;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -45,7 +43,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(Constants.MODID);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Constants.MODID);
     public static final DeferredRegister<EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, Constants.MODID);
-    public static final DeferredRegister<ArgumentTypeInfo<?, ?>> ARGUMENT_TYPE_INFOS = DeferredRegister.create(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Constants.MODID);
+    public static final DeferredRegister<SerializableArgument.Type<?>> ARGUMENT_TYPE_INFOS = DeferredRegister.create(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Constants.MODID);
     public static final DeferredRegister<Identifier> STATS = DeferredRegister.create(BuiltInRegistries.CUSTOM_STAT, Constants.MODID);
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, Constants.MODID);
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, Constants.MODID);
@@ -91,8 +89,8 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     }
 
     @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> RegistryHandler<ArgumentTypeInfo<?, ?>, ArgumentTypeInfo<A, T>> registerArgumentTypeInfo(String name, Class<A> clazz, ArgumentTypeInfo<A, T> info) {
-        DeferredHolder<ArgumentTypeInfo<?, ?>, ArgumentTypeInfo<A, T>> deferredHolder = ARGUMENT_TYPE_INFOS.register(name, () -> ArgumentTypeInfos.registerByClass(clazz, info));
+    public <A extends SerializableArgument<?>> RegistryHandler<SerializableArgument.Type<?>, SerializableArgument.Type<A>> registerArgumentType(String name, SerializableArgument.Type<A> type) {
+        DeferredHolder<SerializableArgument.Type<?>, SerializableArgument.Type<A>> deferredHolder = ARGUMENT_TYPE_INFOS.register(name, () -> type);
         return () -> deferredHolder;
     }
 

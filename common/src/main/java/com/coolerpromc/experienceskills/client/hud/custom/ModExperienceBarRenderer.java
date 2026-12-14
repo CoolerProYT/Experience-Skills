@@ -3,13 +3,12 @@ package com.coolerpromc.experienceskills.client.hud.custom;
 import com.coolerpromc.experienceskills.Constants;
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.coolerpromc.experienceskills.skill.SkillManager;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.contextualbar.ContextualBar;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -19,7 +18,7 @@ public record ModExperienceBarRenderer(Minecraft minecraft, ExperienceType type)
     private static final Identifier EXPERIENCE_BAR_PROGRESS_SPRITE = Constants.id("hud/experience_bar_progress");
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         LocalPlayer player = this.minecraft.player;
         int left = this.left(this.minecraft.getWindow());
         int top = this.top(this.minecraft.getWindow());
@@ -31,9 +30,9 @@ public record ModExperienceBarRenderer(Minecraft minecraft, ExperienceType type)
 
         if (xpNeededForNextLevel > 0) {
             int progress = (int)(progressFraction * 183.0F);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, left, top, 182, 5, ARGB.color(0xFF, color));
+            graphics.blitSprite(GuiPipeline.TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, left, top, 182, 5, ARGB.color(0xFF, color));
             if (progress > 0) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, left, top, progress, 5, ARGB.color(0xFF, color));
+                graphics.blitSprite(GuiPipeline.TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, left, top, progress, 5, ARGB.color(0xFF, color));
             }
             if (level > 0){
                 extractExperienceLevel(graphics, this.minecraft.font, level, color);
@@ -42,7 +41,7 @@ public record ModExperienceBarRenderer(Minecraft minecraft, ExperienceType type)
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
     }
 
     private void extractExperienceLevel(GuiGraphicsExtractor graphics, Font font, int experienceLevel, int color) {

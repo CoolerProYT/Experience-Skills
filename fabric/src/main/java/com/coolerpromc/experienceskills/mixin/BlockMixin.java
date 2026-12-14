@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,28 +29,6 @@ public abstract class BlockMixin {
     private static List<ItemEntity> capturedDrops = null;
 
     @Inject(
-        method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V",
-        at = @At(
-            target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/util/List;",
-            value = "INVOKE"
-        )
-    )
-    private static void dropResource(BlockState state, Level level, BlockPos pos, CallbackInfo ci){
-        beginCapturingDrops();
-    }
-
-    @Inject(
-        method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V",
-        at = @At(
-            target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/util/List;",
-            value = "INVOKE"
-        )
-    )
-    private static void dropResource(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity blockEntity, CallbackInfo ci){
-        beginCapturingDrops();
-    }
-
-    @Inject(
         method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
         at = @At(
             target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemInstance;)Ljava/util/List;",
@@ -63,37 +40,13 @@ public abstract class BlockMixin {
     }
 
     @WrapOperation(
-        method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V",
-        at = @At(
-            target = "Lnet/minecraft/world/level/block/state/BlockState;spawnAfterBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V",
-            value = "INVOKE"
-        )
-    )
-    private static void dropResource(BlockState instance, ServerLevel level, BlockPos pos, ItemStack stack, boolean b, Operation<Void> original, @Local BlockState state){
-        List<ItemEntity> captured = stopCapturingDrops();
-        handleBlockDrops(level, pos, state, null, captured, null, ItemStack.EMPTY);
-    }
-
-    @WrapOperation(
-        method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V",
-        at = @At(
-            target = "Lnet/minecraft/world/level/block/state/BlockState;spawnAfterBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V",
-            value = "INVOKE"
-        )
-    )
-    private static void dropResource(BlockState instance, ServerLevel level, BlockPos pos, ItemStack stack, boolean b, Operation<Void> original, @Local BlockState state, @Local BlockEntity blockEntity){
-        List<ItemEntity> captured = stopCapturingDrops();
-        handleBlockDrops(level, pos, state, blockEntity, captured, null, ItemStack.EMPTY);
-    }
-
-    @WrapOperation(
         method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
         at = @At(
-            target = "Lnet/minecraft/world/level/block/state/BlockState;spawnAfterBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;spawnAfterBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/world/entity/Entity;)V",
             value = "INVOKE"
         )
     )
-    private static void dropResource(BlockState instance, ServerLevel level, BlockPos pos, ItemStack stack, boolean b, Operation<Void> original, @Local BlockState state, @Local BlockEntity blockEntity, @Local Entity breaker, @Local ItemStack tool){
+    private static void dropResource(BlockState instance, ServerLevel level, BlockPos pos, ItemStack stack, boolean b, Entity entity, Operation<Void> original, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) BlockEntity blockEntity, @Local(argsOnly = true) Entity breaker, @Local(argsOnly = true) ItemStack tool){
         List<ItemEntity> captured = stopCapturingDrops();
         handleBlockDrops(level, pos, state, blockEntity, captured, breaker, tool);
     }
@@ -118,7 +71,7 @@ public abstract class BlockMixin {
             for (ItemEntity entity : drops) {
                 level.addFreshEntity(entity);
             }
-            state.spawnAfterBreak(level, pos, tool, true);
+            state.spawnAfterBreak(level, pos, tool, true, breaker);
         }
     }
 

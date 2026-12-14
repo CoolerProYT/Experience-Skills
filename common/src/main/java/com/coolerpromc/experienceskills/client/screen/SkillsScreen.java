@@ -25,7 +25,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -123,8 +122,10 @@ public class SkillsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a){
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics){
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         graphics.centeredText(this.font, this.title, this.width / 2, 12, -1);
 
         LocalPlayer player = this.minecraft.player;
@@ -135,7 +136,7 @@ public class SkillsScreen extends Screen {
             return;
         }
 
-        this.scroll = Mth.clamp(this.scroll, 0, this.maxScroll());
+        this.scroll = Math.clamp(this.scroll, 0, this.maxScroll());
         int left = this.listLeft();
         int width = this.listWidth();
         int bottom = this.listBottom();
@@ -191,7 +192,7 @@ public class SkillsScreen extends Screen {
 
         int barTop = y + 15;
         int barRight = right;
-        float fraction = maxed ? 1 : Mth.clamp(into / (float) needed, 0, 1);
+        float fraction = maxed ? 1 : Math.clamp(into / (float) needed, 0, 1);
         graphics.fill(textX, barTop, barRight, barTop + 4, 0xFF1A1A1A);
         graphics.fill(textX, barTop, textX + (int) ((barRight - textX) * fraction), barTop + 4, color);
 
@@ -265,7 +266,7 @@ public class SkillsScreen extends Screen {
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY){
         if (y >= LIST_TOP && y < this.listBottom()){
-            this.scroll = Mth.clamp(this.scroll - scrollY * ROW_HEIGHT / 2.0, 0, this.maxScroll());
+            this.scroll = Math.clamp(this.scroll - scrollY * ROW_HEIGHT / 2.0, 0, this.maxScroll());
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);

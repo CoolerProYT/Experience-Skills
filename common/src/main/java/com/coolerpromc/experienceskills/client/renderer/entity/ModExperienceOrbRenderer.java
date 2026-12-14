@@ -26,7 +26,7 @@ public class ModExperienceOrbRenderer<T extends ModExperienceOrb> extends Entity
     }
 
     protected int getBlockLightLevel(@NonNull T entity, @NonNull BlockPos blockPos) {
-        return Mth.clamp(super.getBlockLightLevel(entity, blockPos) + 7, 0, 15);
+        return Math.clamp(super.getBlockLightLevel(entity, blockPos) + 7, 0, 15);
     }
 
     public void submit(ModExperienceOrbRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {

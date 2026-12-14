@@ -3,8 +3,7 @@ package com.coolerpromc.experienceskills.platform.services;
 import com.coolerpromc.experienceskills.Constants;
 import com.coolerpromc.experienceskills.platform.util.CreativeTabOutput;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
-import com.mojang.brigadier.arguments.ArgumentType;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -44,7 +43,7 @@ public interface IRegistryHelper {
     RegistryHandler<CreativeModeTab, CreativeModeTab> registerCreativeTab(String name, Supplier<ItemStack> icon, Component title, BiConsumer<CreativeTabOutput, CreativeModeTab.ItemDisplayParameters> entries);
     <T> RegistryHandler.Components<T> registerDataComponent(String name, UnaryOperator<DataComponentType.Builder<T>> builder);
     <T> RegistryHandler<EntityDataSerializer<?>, EntityDataSerializer<T>> registerEntityDataSerializer(String name, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec);
-    <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> RegistryHandler<ArgumentTypeInfo<?, ?>, ArgumentTypeInfo<A, T>> registerArgumentTypeInfo(String name, Class<A> clazz, ArgumentTypeInfo<A, T> info);
+    <A extends SerializableArgument<?>> RegistryHandler<SerializableArgument.Type<?>, SerializableArgument.Type<A>> registerArgumentType(String name, SerializableArgument.Type<A> type);
     default RegistryHandler<Identifier, Identifier> registerStat(String name){
         return registerStat(Constants.MODID, name);
     }

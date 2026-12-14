@@ -3,7 +3,6 @@ package com.coolerpromc.experienceskills.mixin;
 import com.coolerpromc.experienceskills.client.hud.HudRenderer;
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -14,18 +13,18 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Hud.class)
 public abstract class HudMixin {
     @WrapWithCondition(
-        method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+        method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"
+            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
         )
     )
-    private boolean wrapExtractBackground(ContextualBar instance, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    private boolean wrapExtractBackground(ContextualBar instance, GuiGraphicsExtractor graphics) {
         return shouldRender();
     }
 
     @WrapWithCondition(
-        method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+        method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"

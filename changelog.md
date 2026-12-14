@@ -1,6 +1,3 @@
-## 26.3.0.8
-### Added
-- General config option `directXp` (off by default) to add experience earned from actions straight to the skill instead of spawning orbs.
-
-### Fixed
-- Skill experience orbs no longer set off sculk sensors.
+## 26.4.0.0
+### Changed
+- Ported to Minecraft 26.4.

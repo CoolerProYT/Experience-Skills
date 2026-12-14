@@ -4,11 +4,9 @@ import com.coolerpromc.experienceskills.Constants;
 import com.coolerpromc.experienceskills.platform.services.IRegistryHelper;
 import com.coolerpromc.experienceskills.platform.util.CreativeTabOutput;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
-import com.mojang.brigadier.arguments.ArgumentType;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
-import net.fabricmc.fabric.mixin.command.ArgumentTypeInfosAccessor;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -97,10 +95,9 @@ public class FabricRegistryHelper implements IRegistryHelper {
     }
 
     @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> RegistryHandler<ArgumentTypeInfo<?, ?>, ArgumentTypeInfo<A, T>> registerArgumentTypeInfo(String name, Class<A> clazz, ArgumentTypeInfo<A, T> info) {
+    public <A extends SerializableArgument<?>> RegistryHandler<SerializableArgument.Type<?>, SerializableArgument.Type<A>> registerArgumentType(String name, SerializableArgument.Type<A> type) {
         Identifier id = Constants.id(name);
-        ArgumentTypeInfosAccessor.fabric_getClassMap().put(clazz, info);
-        Holder<ArgumentTypeInfo<?, ?>> holder = Registry.registerForHolder(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, id, info);
+        Holder<SerializableArgument.Type<?>> holder = Registry.registerForHolder(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, id, type);
 
         return () -> holder;
     }

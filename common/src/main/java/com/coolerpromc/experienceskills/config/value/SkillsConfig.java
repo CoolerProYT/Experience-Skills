@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -61,7 +62,7 @@ public record SkillsConfig(boolean enabled, float incrementPerLevel, int xpAward
         visible(Milestone.CODEC.listOf(), "milestones", List.of()).forGetter(SkillsConfig::milestones)
     ).apply(i, SkillsConfig::new));
 
-    public static final StreamCodec<ByteBuf, SkillsConfig> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, SkillsConfig> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     /** Placeholder configuration for the special {@code vanilla} HUD entry; not a real, earnable skill. */
     public static final SkillsConfig VANILLA = new SkillsConfig(true, 0, 0, 0, -1, AttributeModifier.Operation.ADD_VALUE, Integer.MAX_VALUE, Constants.id("empty"), true);

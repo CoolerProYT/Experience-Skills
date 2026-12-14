@@ -3,7 +3,6 @@ package com.coolerpromc.experienceskills.client.hud;
 import com.coolerpromc.experienceskills.api.ExperienceSkillsAPI;
 import com.coolerpromc.experienceskills.client.hud.custom.ModExperienceBarRenderer;
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -18,10 +17,10 @@ public class HudRenderer {
         ExperienceSkillsAPI.getAllTypes().forEach(type -> renderers.add(new ModExperienceBarRenderer(Minecraft.getInstance(), type)));
     }
 
-    public static void extractSkillsExperienceBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void extractSkillsExperienceBar(GuiGraphicsExtractor graphics) {
         for (ModExperienceBarRenderer renderer : renderers){
             if (shouldRender(renderer.type())){
-                renderer.extractBackground(graphics, deltaTracker);
+                renderer.extractBackground(graphics);
             }
         }
     }

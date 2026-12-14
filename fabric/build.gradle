@@ -16,7 +16,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_version}+fabric"
 
-    localRuntime("com.coolerpromc.mctest:mctest-fabric-${minecraft_version}:26.3.0.3") { transitive = false }
+    localRuntime("com.coolerpromc.mctest:mctest-fabric-${minecraft_version}:26.4.0.1") { transitive = false }
 }
 
 loom {
