@@ -16,7 +16,7 @@ import java.util.function.UnaryOperator;
 public class ModEntities {
     public static final List<RegistryHandler.Entities<? extends ModExperienceOrb>> ALL = new ArrayList<>();
 
-    public static final RegistryHandler.Entities<ModThrownExperienceBottle> EXPERIENCE_BOTTLE = Services.REGISTRY.registerEntity("experience_bottle", ModThrownExperienceBottle::new, MobCategory.MISC, b -> b.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+    public static final RegistryHandler.Entities<ModThrownExperienceBottle> EXPERIENCE_BOTTLE = Services.REGISTRY.registerEntity("experience_bottle", ModThrownExperienceBottle::new, MobCategory.MISC, b -> b.sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
 
     public static <T extends ModExperienceOrb> RegistryHandler.Entities<T> register(String name, EntityType.EntityFactory<T> factory, MobCategory category, UnaryOperator<EntityType.Builder<T>> builder){
         RegistryHandler.Entities<T> entities = Services.REGISTRY.registerEntity(name, factory, category, builder);
@@ -40,7 +40,7 @@ public class ModEntities {
         Constants.LOGGER.info("Registering entities.");
 
         ExperienceTypeRegistry.REGISTERED_TYPES.forEach((s, registryHolder) -> {
-            register(s + "_experience_orb", registryHolder.factory(), MobCategory.MISC, b -> b.noLootTable().sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20));
+            register(s + "_experience_orb", registryHolder.factory(), MobCategory.MISC, b -> b.sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20));
         });
     }
 }

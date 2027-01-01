@@ -46,7 +46,7 @@ public class NeoForgeAttachmentHelper implements IAttachmentHelper {
         return NeoForgeRegistryHelper.ATTACHMENTS.register(key.id(), () -> {
             AttachmentType.Builder<T> builder = AttachmentType.builder(key.defaultValue());
             if (key.persistent()){
-                builder.serialize(key.codec().fieldOf(key.id()));
+                builder.serialize(key.codec());
             }
             if (key.syncTargetOnly()){
                 builder.sync((holder, to) -> holder == to, key.streamCodec());

@@ -6,15 +6,12 @@ import com.coolerpromc.experienceskills.platform.Services;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
 import com.coolerpromc.experienceskills.util.ISavedHealthHolder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.material.Fluid;
-import java.util.List;
-import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.nbt.CompoundTag;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,8 +25,8 @@ public abstract class LivingEntityMixin implements ISavedHealthHolder {
     private float savedHealth = -1;
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void rememberSavedHealth(ValueInput input, CallbackInfo ci){
-        this.savedHealth = input.getFloatOr("Health", -1);
+    private void rememberSavedHealth(CompoundTag input, CallbackInfo ci){
+        this.savedHealth = input.contains("Health") ? input.getFloat("Health") : -1;
     }
 
     @Override
@@ -84,10 +81,10 @@ public abstract class LivingEntityMixin implements ISavedHealthHolder {
     }
 
     @ModifyArg(
-        method = "travelInWater",
+        method = "travel",
         at = @At(
             target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V",
-            value = "INVOKE"
+            value = "INVOKE", ordinal = 0
         ),
         index = 0
     )
@@ -97,7 +94,7 @@ public abstract class LivingEntityMixin implements ISavedHealthHolder {
     }
 
     @Inject(method = "jumpInLiquid", at = @At("RETURN"))
-    private void modifyDelta(List<Holder<Fluid>> fluids, CallbackInfo ci){
+    private void modifyDelta(CallbackInfo ci){
         LivingEntity self = (LivingEntity)(Object) this;
         self.setDeltaMovement(self.getDeltaMovement().add(0.0D, (double)0.04F * self.getAttributeValue(ModAttributes.SWIM_SPEED.holder()), 0.0D));
     }

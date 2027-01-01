@@ -16,7 +16,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -68,22 +68,22 @@ public final class InternalExperienceSkillsPlugin implements IExperienceSkillsPl
     @Override
     public void registerExperienceType(IExperienceTypeRegistry registry) {
         registry.register(WALKING_SPEED, new SkillsConfig(true, 0.02f,  100,  5, 16711680, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 100, ModStats.BLOCK_WALKED.id(), true)
-            .withMilestones(Milestone.attribute(50, vanilla("step_height"), 0.5, AttributeModifier.Operation.ADD_VALUE)), Attributes.MOVEMENT_SPEED);
+            .withMilestones(Milestone.attribute(50, vanilla("generic.step_height"), 0.5, AttributeModifier.Operation.ADD_VALUE)), Attributes.MOVEMENT_SPEED);
         registry.register(STRENGTH, new SkillsConfig(true, 0.02f, 20, 5, 0xFF5555, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 100, ModStats.ENTITY_KILLED.id(), true)
-            .withMilestones(Milestone.attribute(50, vanilla("attack_knockback"), 0.5, AttributeModifier.Operation.ADD_VALUE)), Attributes.ATTACK_DAMAGE);
+            .withMilestones(Milestone.attribute(50, vanilla("generic.attack_knockback"), 0.5, AttributeModifier.Operation.ADD_VALUE)), Attributes.ATTACK_DAMAGE);
         registry.register(VITALITY, new SkillsConfig(true, 0.01f, 100, 5, 14060262, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 100, Stats.DAMAGE_TAKEN, true)
-            .withMilestones(Milestone.attribute(50, vanilla("max_health"), 4, AttributeModifier.Operation.ADD_VALUE)), Attributes.MAX_HEALTH);
+            .withMilestones(Milestone.attribute(50, vanilla("generic.max_health"), 4, AttributeModifier.Operation.ADD_VALUE)), Attributes.MAX_HEALTH);
         registry.register(JUMP, new SkillsConfig(true, 0.02f, 100, 5, 14392458, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 100, Stats.JUMP, true)
-            .withMilestones(Milestone.attribute(50, vanilla("fall_damage_multiplier"), -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)), Attributes.JUMP_STRENGTH, InternalExperienceSkillsPlugin::handleJump);
+            .withMilestones(Milestone.attribute(50, vanilla("generic.fall_damage_multiplier"), -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)), Attributes.JUMP_STRENGTH, InternalExperienceSkillsPlugin::handleJump);
         registry.register(OXYGEN, new SkillsConfig(true, 0.05f, 1200, 5, 5745663, AttributeModifier.Operation.ADD_VALUE, 100, ModStats.UNDER_WATER_TIME.id(), true)
             .withMilestones(Milestone.effect(100, vanilla("water_breathing"), 0)), Attributes.OXYGEN_BONUS);
         registry.register(SWIM_SPEED, new SkillsConfig(true, 0.05f, 100, 5, 5800104, AttributeModifier.Operation.ADD_VALUE, 100, ModStats.WATER_WALKED.id(), true)
             .withMilestones(Milestone.effect(50, vanilla("dolphins_grace"), 0)), ModAttributes.SWIM_SPEED.holder());
         registry.register(FISHING_SPEED, new SkillsConfig(true, 2, 1200, 5, 14599001, AttributeModifier.Operation.ADD_VALUE, 100, ModStats.FISHING_TIME.id(), true), ModAttributes.LURE_SPEED.holder());
         registry.register(FISHING_LUCK, new SkillsConfig(true, 0.8f, 10, 5, 12045424, AttributeModifier.Operation.ADD_VALUE, 100, ModStats.ITEMS_FISHED.id(), true)
-            .withMilestones(Milestone.attribute(50, vanilla("luck"), 1, AttributeModifier.Operation.ADD_VALUE)), ModAttributes.FISHING_LUCK.holder());
+            .withMilestones(Milestone.attribute(50, vanilla("generic.luck"), 1, AttributeModifier.Operation.ADD_VALUE)), ModAttributes.FISHING_LUCK.holder());
         registry.register(TOUGHNESS, new SkillsConfig(true, 0.02f, 100, 5, 0x8A8A8A, AttributeModifier.Operation.ADD_VALUE, 100, Stats.DAMAGE_TAKEN, true)
-            .withMilestones(Milestone.attribute(50, vanilla("knockback_resistance"), 0.1, AttributeModifier.Operation.ADD_VALUE)), Attributes.ARMOR_TOUGHNESS);
+            .withMilestones(Milestone.attribute(50, vanilla("generic.knockback_resistance"), 0.1, AttributeModifier.Operation.ADD_VALUE)), Attributes.ARMOR_TOUGHNESS);
         registry.register(BLOCK_REACH, new SkillsConfig(true, 0.01f, 50, 5, 0x55D6D6, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 100, ModStats.BLOCK_INTERACTED.id(), true), Attributes.BLOCK_INTERACTION_RANGE);
         registry.register(ENTITY_REACH, new SkillsConfig(true, 0.01f, 20, 5, 0xD65555, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 100, ModStats.ENTITY_KILLED.id(), true), Attributes.ENTITY_INTERACTION_RANGE);
         registry.register(MINING_LUCK, new SkillsConfig(true, 0.2f, 50, 5, 9412536, AttributeModifier.Operation.ADD_VALUE, 100, ModStats.ORE_MINED.id(), true), ModAttributes.MINING_LUCK.holder());
@@ -149,8 +149,8 @@ public final class InternalExperienceSkillsPlugin implements IExperienceSkillsPl
         }
     }
 
-    private static Identifier vanilla(String path) {
-        return Identifier.withDefaultNamespace(path);
+    private static ResourceLocation vanilla(String path) {
+        return ResourceLocation.withDefaultNamespace(path);
     }
 
     private static void handleJump(ServerPlayer player, int level, ExperienceType type){
@@ -160,7 +160,7 @@ public final class InternalExperienceSkillsPlugin implements IExperienceSkillsPl
             float jumpStrengthAtMaxLevel = 0.42f + (0.42f * (float) config.bonusForLevel(level));
             float safeFallBonus = safeFallDistanceForLevel(jumpStrengthAtMaxLevel) - 3.0f;
 
-            Identifier id = Constants.id("update_for_jump");
+            ResourceLocation id = Constants.id("update_for_jump");
             AttributeModifier modifier = new AttributeModifier(id, safeFallBonus, AttributeModifier.Operation.ADD_VALUE);
             attr.removeModifier(id);
             attr.addPermanentModifier(modifier);

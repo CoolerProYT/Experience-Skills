@@ -10,8 +10,8 @@ public class ClientTickEvent {
         ClientSkillState.tick(minecraft);
 
         while (ModKeyMappings.OPEN_SKILLS_SCREEN.consumeClick()){
-            if (minecraft.player != null && minecraft.gui.screen() == null){
-                minecraft.gui.setScreen(new SkillsScreen());
+            if (minecraft.player != null && minecraft.screen == null){
+                minecraft.setScreen(new SkillsScreen());
             }
         }
     }

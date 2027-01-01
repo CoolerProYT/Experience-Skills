@@ -3,14 +3,16 @@ package com.coolerpromc.experienceskills.platform.services;
 import com.coolerpromc.experienceskills.Constants;
 import com.coolerpromc.experienceskills.platform.util.CreativeTabOutput;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
-import net.minecraft.commands.arguments.SerializableArgument;
+import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -43,11 +45,11 @@ public interface IRegistryHelper {
     RegistryHandler<CreativeModeTab, CreativeModeTab> registerCreativeTab(String name, Supplier<ItemStack> icon, Component title, BiConsumer<CreativeTabOutput, CreativeModeTab.ItemDisplayParameters> entries);
     <T> RegistryHandler.Components<T> registerDataComponent(String name, UnaryOperator<DataComponentType.Builder<T>> builder);
     <T> RegistryHandler<EntityDataSerializer<?>, EntityDataSerializer<T>> registerEntityDataSerializer(String name, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec);
-    <A extends SerializableArgument<?>> RegistryHandler<SerializableArgument.Type<?>, SerializableArgument.Type<A>> registerArgumentType(String name, SerializableArgument.Type<A> type);
-    default RegistryHandler<Identifier, Identifier> registerStat(String name){
+    <A extends ArgumentType<?>> RegistryHandler<ArgumentTypeInfo<?, ?>, SingletonArgumentInfo<A>> registerArgumentType(String name, Class<A> argumentClass, SingletonArgumentInfo<A> type);
+    default RegistryHandler<ResourceLocation, ResourceLocation> registerStat(String name){
         return registerStat(Constants.MODID, name);
     }
-    RegistryHandler<Identifier, Identifier> registerStat(String namespace, String name);
+    RegistryHandler<ResourceLocation, ResourceLocation> registerStat(String namespace, String name);
     default RegistryHandler<Attribute, Attribute> registerAttribute(String name, Attribute attribute){
         return registerAttribute(Constants.MODID, name, attribute);
     }

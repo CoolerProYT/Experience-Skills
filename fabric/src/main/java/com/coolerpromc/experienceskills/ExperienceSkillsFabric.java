@@ -24,7 +24,7 @@ public class ExperienceSkillsFabric implements ModInitializer {
         ExperienceSkills.init();
 
         ServerLivingEntityEvents.AFTER_DEATH.register(LivingDeathEvent::onLivingDeath);
-        ServerPlayerEvents.JOIN.register(PlayerJoinEvent::onPlayerJoined);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> PlayerJoinEvent.onPlayerJoined(handler.player));
         CommandRegistrationCallback.EVENT.register(ModCommands::register);
         PlayerBlockBreakEvents.AFTER.register(PlayerBlockBreakEvent::afterBreak);
         ServerLifecycleEvents.SERVER_STARTED.register(ServerStartedEvent::onServerStarted);

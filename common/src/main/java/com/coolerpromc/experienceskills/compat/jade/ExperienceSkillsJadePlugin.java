@@ -4,7 +4,7 @@ import com.coolerpromc.experienceskills.Constants;
 import com.coolerpromc.experienceskills.client.SkillText;
 import com.coolerpromc.experienceskills.entity.custom.ModExperienceOrb;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -15,7 +15,7 @@ import snownee.jade.api.config.IPluginConfig;
 
 @WailaPlugin
 public class ExperienceSkillsJadePlugin implements IWailaPlugin {
-    public static final Identifier ORB_INFO = Constants.id("orb_info");
+    public static final ResourceLocation ORB_INFO = Constants.id("orb_info");
 
     @Override
     public void registerClient(IWailaClientRegistration registration){
@@ -33,7 +33,7 @@ public class ExperienceSkillsJadePlugin implements IWailaPlugin {
         }
 
         @Override
-        public Identifier getUid(){
+        public ResourceLocation getUid(){
             return ORB_INFO;
         }
     }

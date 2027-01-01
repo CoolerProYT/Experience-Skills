@@ -5,23 +5,19 @@ import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.coolerpromc.experienceskills.skill.SkillManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.contextualbar.ContextualBar;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
 
-public record ModExperienceBarRenderer(Minecraft minecraft, ExperienceType type) implements ContextualBar {
-    private static final Identifier EXPERIENCE_BAR_BACKGROUND_SPRITE = Constants.id("hud/experience_bar_background");
-    private static final Identifier EXPERIENCE_BAR_PROGRESS_SPRITE = Constants.id("hud/experience_bar_progress");
+public record ModExperienceBarRenderer(Minecraft minecraft, ExperienceType type) {
+    private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE = Constants.id("hud/experience_bar_background");
+    private static final ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE = Constants.id("hud/experience_bar_progress");
 
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
+    public void extractBackground(GuiGraphics graphics) {
         LocalPlayer player = this.minecraft.player;
-        int left = this.left(this.minecraft.getWindow());
-        int top = this.top(this.minecraft.getWindow());
+        int left = graphics.guiWidth() / 2 - 91;
+        int top = graphics.guiHeight() - 32;
 
         int color = type.color();
         int level = SkillManager.getLevel(player, type);
@@ -30,28 +26,26 @@ public record ModExperienceBarRenderer(Minecraft minecraft, ExperienceType type)
 
         if (xpNeededForNextLevel > 0) {
             int progress = (int)(progressFraction * 183.0F);
-            graphics.blitSprite(GuiPipeline.TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, left, top, 182, 5, ARGB.color(0xFF, color));
+            graphics.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 1f);
+            graphics.blitSprite(EXPERIENCE_BAR_BACKGROUND_SPRITE, left, top, 182, 5);
             if (progress > 0) {
-                graphics.blitSprite(GuiPipeline.TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, left, top, progress, 5, ARGB.color(0xFF, color));
+                graphics.blitSprite(EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, left, top, progress, 5);
             }
+            graphics.setColor(1, 1, 1, 1);
             if (level > 0){
                 extractExperienceLevel(graphics, this.minecraft.font, level, color);
             }
         }
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-    }
-
-    private void extractExperienceLevel(GuiGraphicsExtractor graphics, Font font, int experienceLevel, int color) {
-        Component str = Component.translatable("gui.experience.level", experienceLevel);
+    private void extractExperienceLevel(GuiGraphics graphics, Font font, int experienceLevel, int color) {
+        Component str = Component.literal(Integer.toString(experienceLevel));
         int x = (graphics.guiWidth() - font.width(str)) / 2;
         int y = graphics.guiHeight() - 24 - 9 - 2;
-        graphics.text(font, str, x + 1, y, -16777216, false);
-        graphics.text(font, str, x - 1, y, -16777216, false);
-        graphics.text(font, str, x, y + 1, -16777216, false);
-        graphics.text(font, str, x, y - 1, -16777216, false);
-        graphics.text(font, str, x, y, ARGB.color(0xFF, color), false);
+        graphics.drawString(font, str, x + 1, y, -16777216, false);
+        graphics.drawString(font, str, x - 1, y, -16777216, false);
+        graphics.drawString(font, str, x, y + 1, -16777216, false);
+        graphics.drawString(font, str, x, y - 1, -16777216, false);
+        graphics.drawString(font, str, x, y, (0xFF000000 | color), false);
     }
 }

@@ -6,7 +6,7 @@ import com.coolerpromc.experienceskills.skill.SkillScoreboard;
 import com.coolerpromc.experienceskills.skill.SkillSync;
 import com.coolerpromc.experienceskills.stat.ModStats;
 import com.coolerpromc.experienceskills.util.ISavedHealthHolder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 
@@ -31,10 +31,10 @@ public class PlayerJoinEvent {
         }
     }
 
-    private static void backfill(ServerPlayer player, Identifier target, Identifier... sources) {
+    private static void backfill(ServerPlayer player, ResourceLocation target, ResourceLocation... sources) {
         if (player.getStats().getValue(Stats.CUSTOM.get(target)) != 0) return;
         int totalCm = 0;
-        for (Identifier src : sources) {
+        for (ResourceLocation src : sources) {
             totalCm += player.getStats().getValue(Stats.CUSTOM.get(src));
         }
         player.getStats().setValue(player, Stats.CUSTOM.get(target), totalCm / 100);

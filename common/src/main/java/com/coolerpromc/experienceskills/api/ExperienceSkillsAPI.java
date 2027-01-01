@@ -4,13 +4,13 @@ import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.coolerpromc.experienceskills.entity.custom.ModExperienceOrb;
 import com.coolerpromc.experienceskills.platform.Services;
 import com.coolerpromc.experienceskills.platform.util.RegistryHandler;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -148,7 +148,7 @@ public class ExperienceSkillsAPI {
      * @param name      the stat's path
      * @return a handle to the registered stat
      */
-    public static RegistryHandler<Identifier, Identifier> registerCustomStat(String namespace, String name){
+    public static RegistryHandler<ResourceLocation, ResourceLocation> registerCustomStat(String namespace, String name){
         return Services.REGISTRY.registerStat(namespace, name);
     }
 

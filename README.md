@@ -2,7 +2,7 @@
 
 > Level up your skills by collecting different experiences.
 
-A multi-loader (Fabric + NeoForge) Minecraft mod for **MC 26.3 / Java 25**. It adds parallel, per-skill experience tracks alongside vanilla XP. Each skill has its own coloured experience orb entity, its own XP pool on the player, its own HUD bar, and an attribute bonus that scales with the skill's level.
+A multi-loader (Fabric + NeoForge) Minecraft mod for **MC 1.21.1 / Java 21**. It adds parallel, per-skill experience tracks alongside vanilla XP. Each skill has its own coloured experience orb entity, its own XP pool on the player, its own HUD bar, and an attribute bonus that scales with the skill's level.
 
 A skill is **declared, not coded**. You name a *stat* to earn XP from and an *attribute* to buff, and everything else — config entry, data attachment, orb entity, renderer, HUD bar, skills-screen row, level-up toast, XP generation, level bonus, milestones, death penalty, command support — is derived for you.
 
@@ -47,7 +47,7 @@ Drop a `.json` file into **`config/experienceskills/skills/`** (the directory is
 ```json
 {
   "name": "hopping",
-  "attribute": "minecraft:jump_strength",
+  "attribute": "minecraft:generic.jump_strength",
   "defaultConfig": {
     "enabled": true,
     "incrementPerLevel": 0.01,
@@ -66,7 +66,7 @@ That's a complete, working skill: every 100 jumps the player is awarded 3 points
 | Field | Meaning |
 | --- | --- |
 | `name` | The skill id. **This is what counts** — the filename is only used in error messages, though naming the file after the skill keeps things sane. |
-| `attribute` | Any registered attribute id, e.g. `minecraft:movement_speed`, `minecraft:max_health`, `minecraft:luck`. |
+| `attribute` | Any registered attribute id, e.g. `minecraft:generic.movement_speed`, `minecraft:generic.max_health`, `minecraft:generic.luck`. |
 | `defaultConfig` | The skill's default settings — see [§4](#4-skillsconfig). Written into the main config on first run; the main config owns the live values from then on. |
 
 Three things to know:
@@ -138,7 +138,7 @@ Whichever route you take, this is the skill. What you supply are the **defaults*
 | `rgbColor` | Orb and HUD-bar tint. Decimal in JSON. |
 | `operation` | `add_value` (flat), `add_multiplied_base` (% of the attribute's base) or `add_multiplied_total` (% of the final value). |
 | `maxLevel` | Level cap. Awards stop once reached. |
-| `stat` | The `Identifier` of the **custom stat** that drives this skill. |
+| `stat` | The `ResourceLocation` of the **custom stat** that drives this skill. |
 | `dropOnDeath` | Whether dying costs XP in this skill. Ignored under `keepInventory`. |
 | `additionalStats` | *Optional.* Extra stats with weights; progress is `stat + Σ weight × extraStat`. |
 | `curve` | *Optional.* `{ type: vanilla\|linear\|flat\|exponential, multiplier }` — points per level. |
@@ -161,13 +161,13 @@ Progress therefore lives **in a stat**, not in a bespoke counter. It persists ac
 
 ### The one hard rule: skills match **custom** stats only
 
-Matching compares your `Identifier` against `stat.getValue()`, which is an `Identifier` only for `Stats.CUSTOM`. Registry stat types — `BLOCK_MINED`, `ITEM_USED`, `ENTITY_KILLED` — hold a `Block` / `Item` / `EntityType` instead, and are counted **per object** (mining stone and mining dirt are two separate counters), so they can't be named directly.
+Matching compares your `ResourceLocation` against `stat.getValue()`, which is an `ResourceLocation` only for `Stats.CUSTOM`. Registry stat types — `BLOCK_MINED`, `ITEM_USED`, `ENTITY_KILLED` — hold a `Block` / `Item` / `EntityType` instead, and are counted **per object** (mining stone and mining dirt are two separate counters), so they can't be named directly.
 
 To drive a skill from one of those, register your own custom stat and feed it from an event — exactly what `block_broken` does.
 
 ### Vanilla custom stats you can point at directly
 
-Anything in `Stats` typed as an `Identifier` works with no extra code, from either route: `minecraft:jump`, `minecraft:damage_dealt`, `minecraft:damage_taken`, `minecraft:fish_caught`, `minecraft:animals_bred`, `minecraft:item_enchanted`, `minecraft:swim_one_cm`, and so on — the full list is the "General" tab of the Statistics screen.
+Anything in `Stats` typed as an `ResourceLocation` works with no extra code, from either route: `minecraft:jump`, `minecraft:damage_dealt`, `minecraft:damage_taken`, `minecraft:fish_caught`, `minecraft:animals_bred`, `minecraft:item_enchanted`, `minecraft:swim_one_cm`, and so on — the full list is the "General" tab of the Statistics screen.
 
 **Mind the units.** Distance stats count **centimetres** (100 = one block) and damage stats count **tenths of a heart**. Scale `xpAwardActionCount` accordingly.
 
@@ -177,20 +177,20 @@ Anything in `Stats` typed as an `Identifier` works with no extra code, from eith
 
 Use this when no existing stat fits — you need to count something vanilla doesn't (blocks smelted, distance flown on a custom mount), or to pool a per-object registry stat into one counter (all blocks mined, regardless of block).
 
-A custom stat is just an `Identifier` registered into `BuiltInRegistries.CUSTOM_STAT`. **Register it in your own namespace, from your own mod** — the mod's internal `registerStat` helper hardcodes the `experienceskills` namespace, so it isn't usable by addons.
+A custom stat is just an `ResourceLocation` registered into `BuiltInRegistries.CUSTOM_STAT`. **Register it in your own namespace, from your own mod** — the mod's internal `registerStat` helper hardcodes the `experienceskills` namespace, so it isn't usable by addons.
 
 **NeoForge**
 ```java
-public static final DeferredRegister<Identifier> STATS =
+public static final DeferredRegister<ResourceLocation> STATS =
     DeferredRegister.create(BuiltInRegistries.CUSTOM_STAT, "mymod");
 
-public static final DeferredHolder<Identifier, Identifier> BLOCKS_SMELTED =
-    STATS.register("blocks_smelted", () -> Identifier.fromNamespaceAndPath("mymod", "blocks_smelted"));
+public static final DeferredHolder<ResourceLocation, ResourceLocation> BLOCKS_SMELTED =
+    STATS.register("blocks_smelted", () -> ResourceLocation.fromNamespaceAndPath("mymod", "blocks_smelted"));
 ```
 
 **Fabric**
 ```java
-public static final Identifier BLOCKS_SMELTED = Identifier.fromNamespaceAndPath("mymod", "blocks_smelted");
+public static final ResourceLocation BLOCKS_SMELTED = ResourceLocation.fromNamespaceAndPath("mymod", "blocks_smelted");
 
 static {
     Registry.register(BuiltInRegistries.CUSTOM_STAT, BLOCKS_SMELTED, BLOCKS_SMELTED);
@@ -208,7 +208,7 @@ That single `awardStat` call is all the mod needs. It flows through `StatAwardEv
 
 Three things to get right:
 
-- **Register the stat before it is awarded.** Building a `Stat` looks the value up in the registry to construct its translation key, so an unregistered `Identifier` throws.
+- **Register the stat before it is awarded.** Building a `Stat` looks the value up in the registry to construct its translation key, so an unregistered `ResourceLocation` throws.
 - **Award it on the server** (`ServerPlayer`), or nothing happens.
 - **Add a lang key**, or it renders as a raw key in the Statistics screen. The format is `stat.<namespace>.<path>` — so `"stat.mymod.blocks_smelted": "Blocks Smelted"`.
 
@@ -382,7 +382,7 @@ Loader-specific code is reached from `common` through the service interfaces in 
 
 ## 13. Build & run
 
-Standard MultiLoader-Template Gradle setup (Java 25).
+Use JDK 21 for both the Gradle JVM and the project SDK. The wrapper uses Gradle 9.4.0 with Fabric Loom Remap 1.15.5. Each loader keeps its development worlds under `runs/1.21.1/`.
 
 ```
 ./gradlew build                 # build all loaders
@@ -390,4 +390,8 @@ Standard MultiLoader-Template Gradle setup (Java 25).
 ./gradlew :neoforge:runClient   # NeoForge dev client
 ```
 
-Mod metadata lives in `gradle.properties` and is expanded into `fabric.mod.json` and `neoforge.mods.toml` at build time. The mod depends on the external `coolerconfig` library for its config system.
+Mod metadata lives in `gradle.properties` and is expanded into `fabric.mod.json` and `neoforge.mods.toml` at build time. Both loader JARs bundle CoolerConfig.
+
+### Gameplay smoke test
+
+Start one development client at a time. With the English title screen ready and default configs, run `node scripts/test-skills.mjs fabric` or `node scripts/test-skills.mjs neoforge` using Node 22 or later. The test connects to MCTest on localhost, creates a new flat world, checks the skill screen, bonuses, XP bottles, transfers, orb pickup, brewing, and persistence, then leaves the world available for inspection.

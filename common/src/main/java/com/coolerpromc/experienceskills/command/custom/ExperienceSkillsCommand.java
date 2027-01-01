@@ -6,17 +6,15 @@ import com.coolerpromc.experienceskills.data.component.ModDataComponents;
 import com.coolerpromc.experienceskills.item.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.util.Prediction;
 import com.coolerpromc.experienceskills.skill.SkillManager;
 import com.coolerpromc.experienceskills.entity.custom.ModExperienceOrb;
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.coolerpromc.experienceskills.util.TriPredicate;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -57,12 +55,12 @@ public class ExperienceSkillsCommand {
                                 .then(
                                     Commands.argument("to", ExperienceTypeArgument.experienceType())
                                         .then(
-                                            Commands.argument("points", IntegerArgument.integer(1))
+                                            Commands.argument("points", IntegerArgumentType.integer(1))
                                                 .executes(c -> transferExperience(
                                                     c.getSource(),
                                                     ExperienceTypeArgument.getExperienceType(c, "from"),
                                                     ExperienceTypeArgument.getExperienceType(c, "to"),
-                                                    IntegerArgument.getInteger(c, "points")
+                                                    IntegerArgumentType.getInteger(c, "points")
                                                 ))
                                         )
                                 )
@@ -70,18 +68,18 @@ public class ExperienceSkillsCommand {
                 )
                 .then(
                     Commands.literal("add")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(2))
                         .then(
                             Commands.argument("target", EntityArgument.players())
                                 .then(
                                     Commands.argument("type", ExperienceTypeArgument.experienceType())
                                         .then(
-                                            Commands.argument("amount", IntegerArgument.integer())
+                                            Commands.argument("amount", IntegerArgumentType.integer())
                                                 .executes(
                                                     c -> addExperience(
                                                         c.getSource(),
                                                         EntityArgument.getPlayers(c, "target"),
-                                                        IntegerArgument.getInteger(c, "amount"),
+                                                        IntegerArgumentType.getInteger(c, "amount"),
                                                         Type.POINTS,
                                                         ExperienceTypeArgument.getExperienceType(c, "type")
                                                     )
@@ -92,7 +90,7 @@ public class ExperienceSkillsCommand {
                                                             c -> addExperience(
                                                                 c.getSource(),
                                                                 EntityArgument.getPlayers(c, "target"),
-                                                                IntegerArgument.getInteger(c, "amount"),
+                                                                IntegerArgumentType.getInteger(c, "amount"),
                                                                 Type.POINTS,
                                                                 ExperienceTypeArgument.getExperienceType(c, "type")
                                                             )
@@ -104,7 +102,7 @@ public class ExperienceSkillsCommand {
                                                             c -> addExperience(
                                                                 c.getSource(),
                                                                 EntityArgument.getPlayers(c, "target"),
-                                                                IntegerArgument.getInteger(c, "amount"),
+                                                                IntegerArgumentType.getInteger(c, "amount"),
                                                                 Type.LEVELS,
                                                                 ExperienceTypeArgument.getExperienceType(c, "type")
                                                             )
@@ -116,18 +114,18 @@ public class ExperienceSkillsCommand {
                 )
                 .then(
                     Commands.literal("set")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(2))
                         .then(
                             Commands.argument("target", EntityArgument.players())
                                 .then(
                                     Commands.argument("type", ExperienceTypeArgument.experienceType())
                                         .then(
-                                            Commands.argument("amount", IntegerArgument.integer(0))
+                                            Commands.argument("amount", IntegerArgumentType.integer(0))
                                                 .executes(
                                                     c -> setExperience(
                                                         c.getSource(),
                                                         EntityArgument.getPlayers(c, "target"),
-                                                        IntegerArgument.getInteger(c, "amount"),
+                                                        IntegerArgumentType.getInteger(c, "amount"),
                                                         Type.POINTS,
                                                         ExperienceTypeArgument.getExperienceType(c, "type")
                                                     )
@@ -138,7 +136,7 @@ public class ExperienceSkillsCommand {
                                                             c -> setExperience(
                                                                 c.getSource(),
                                                                 EntityArgument.getPlayers(c, "target"),
-                                                                IntegerArgument.getInteger(c, "amount"),
+                                                                IntegerArgumentType.getInteger(c, "amount"),
                                                                 Type.POINTS,
                                                                 ExperienceTypeArgument.getExperienceType(c, "type")
                                                             )
@@ -150,7 +148,7 @@ public class ExperienceSkillsCommand {
                                                             c -> setExperience(
                                                                 c.getSource(),
                                                                 EntityArgument.getPlayers(c, "target"),
-                                                                IntegerArgument.getInteger(c, "amount"),
+                                                                IntegerArgumentType.getInteger(c, "amount"),
                                                                 Type.LEVELS,
                                                                 ExperienceTypeArgument.getExperienceType(c, "type")
                                                             )
@@ -162,7 +160,7 @@ public class ExperienceSkillsCommand {
                 )
                 .then(
                     Commands.literal("query")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(2))
                         .then(
                             Commands.argument("target", EntityArgument.player())
                                 .then(
@@ -203,7 +201,7 @@ public class ExperienceSkillsCommand {
         bottle.set(ModDataComponents.STORED_XP.get(), amount);
         player.getInventory().getItem(slot).shrink(1);
         SkillManager.addPoints(player, skill, -amount, false);
-        player.getInventory().placeItemBackInInventory(bottle, Prediction.SERVER_ONLY);
+        player.getInventory().placeItemBackInInventory(bottle);
         player.inventoryMenu.broadcastChanges();
         source.sendSuccess(() -> Component.translatable("commands.experienceskills.bottle.success", amount,
             Component.translatable("skill.experienceskills." + skill.getSerializedName())), false);

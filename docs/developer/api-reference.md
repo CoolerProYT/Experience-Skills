@@ -56,7 +56,7 @@ Use `award` for experience that isn't tied to a stat. Where you can, drive a ski
 ## Registering Stats & Attributes
 
 ```java
-RegistryHandler<Identifier, Identifier> registerCustomStat(String namespace, String name)
+RegistryHandler<ResourceLocation, ResourceLocation> registerCustomStat(String namespace, String name)
 RegistryHandler<Attribute, Attribute>  registerAttribute(String namespace, String name, Attribute attribute)
 ```
 

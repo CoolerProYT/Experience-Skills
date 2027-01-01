@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 @Pseudo
-@Mixin(targets = "com.teammetallurgy.aquaculture.entity.AquaFishingHookEntity", remap = false)
+@Mixin(targets = "com.teammetallurgy.aquaculture.entity.AquaFishingBobberEntity", remap = false)
 public abstract class AquaFishingHookEntityMixin {
     // Aquaculture stores the original cast luck separately from FishingHook's adjusted value.
     @Shadow private int luck;
@@ -34,7 +34,7 @@ public abstract class AquaFishingHookEntityMixin {
         method = "retrieve",
         at = @At(
             value = "INVOKE",
-            target = "Lcom/teammetallurgy/aquaculture/entity/AquaFishingHookEntity;spawnLoot(Lnet/minecraft/world/entity/player/Player;Ljava/util/List;)V",
+            target = "Lcom/teammetallurgy/aquaculture/entity/AquaFishingBobberEntity;spawnLoot(Lnet/minecraft/world/entity/player/Player;Ljava/util/List;)V",
             ordinal = 0
         ),
         index = 1

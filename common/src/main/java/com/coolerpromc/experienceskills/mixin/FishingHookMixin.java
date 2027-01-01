@@ -47,7 +47,7 @@ public abstract class FishingHookMixin {
         return luck + (int) bonus;
     }
 
-    @ModifyVariable(method = "retrieve", at = @At("STORE"), name = "items")
+    @ModifyVariable(method = "retrieve", at = @At("STORE"), ordinal = 0)
     private List<ItemStack> captureItems(List<ItemStack> items) {
         this.experienceSkills$retrievedItems = items;
         return items;

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BlockItemMixin {
     @Inject(method = "place", at = @At("RETURN"))
     private void onPlace(BlockPlaceContext placeContext, CallbackInfoReturnable<InteractionResult> cir) {
-        if (cir.getReturnValue() != InteractionResult.SUCCESS) return;
+        if (!cir.getReturnValue().consumesAction()) return;
         if (placeContext.getPlayer() instanceof ServerPlayer player) {
             player.awardStat(ModStats.BLOCK_PLACED.get(), 1);
         }

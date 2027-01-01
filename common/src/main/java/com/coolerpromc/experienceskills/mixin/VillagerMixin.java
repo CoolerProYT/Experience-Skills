@@ -1,7 +1,7 @@
 package com.coolerpromc.experienceskills.mixin;
 
 import com.coolerpromc.experienceskills.attribute.ModAttributes;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class VillagerMixin {
     @Inject(
         method = "updateSpecialPrices",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/npc/villager/Villager;getTradingPlayer()Lnet/minecraft/world/entity/player/Player;")
+        at = @At("TAIL")
     )
     private void applyTradeDiscount(Player player, CallbackInfo ci){
         double discount = player.getAttributeValue(ModAttributes.TRADE_DISCOUNT.holder());

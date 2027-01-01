@@ -4,7 +4,7 @@ import com.coolerpromc.experienceskills.util.XpMath;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.StringRepresentable;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 public record XpCurve(Type type, double multiplier){
     public static final XpCurve DEFAULT = new XpCurve(Type.VANILLA, 1.0);
@@ -76,7 +76,7 @@ public record XpCurve(Type type, double multiplier){
         }
 
         @Override
-        public @NonNull String getSerializedName(){
+        public @NotNull String getSerializedName(){
             return name;
         }
     }

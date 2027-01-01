@@ -15,8 +15,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedList;
 import java.util.Map;
@@ -105,7 +105,7 @@ public final class ExperienceType implements StringRepresentable {
     /**
      * @return the skill's live configuration (the on-disk values, which may differ from the registered default)
      */
-    public @NonNull SkillsConfig getConfig() {
+    public @NotNull SkillsConfig getConfig() {
         return config;
     }
 
@@ -176,7 +176,7 @@ public final class ExperienceType implements StringRepresentable {
      * @return the skill's id
      */
     @Override
-    public @NonNull String getSerializedName() {
+    public @NotNull String getSerializedName() {
         return this.name;
     }
 

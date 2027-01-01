@@ -1,6 +1,6 @@
 # Adding a Stat
 
-A custom stat lets you drive a skill from an action that Minecraft doesn't already expose as a single custom statistic — or from a *combination* of statistics pooled together. Registering a stat gives you an `Identifier` you can award and reference from a skill's `SkillsConfig`.
+A custom stat lets you drive a skill from an action that Minecraft doesn't already expose as a single custom statistic — or from a *combination* of statistics pooled together. Registering a stat gives you an `ResourceLocation` you can award and reference from a skill's `SkillsConfig`.
 
 ## 1. Register the Stat
 
@@ -8,11 +8,11 @@ Register during your plugin's registration phase (from inside `registerExperienc
 
 ```java
 // Under your own mod id
-RegistryHandler<Identifier, Identifier> myStat =
+RegistryHandler<ResourceLocation, ResourceLocation> myStat =
     ExperienceSkillsAPI.registerCustomStat("mymod", "ores_mined");
 ```
 
-The returned handle gives you the stat's `Identifier` via `myStat.get()` (or `.id()`), which is what you pass around.
+The returned handle gives you the stat's `ResourceLocation` via `myStat.get()` (or `.id()`), which is what you pass around.
 
 ::: tip
 Experience Skills' own built-in stats are registered the same way and exposed through `ModStats` — for example `ModStats.BLOCK_BROKEN`. Yours will live under your own namespace.
@@ -52,15 +52,15 @@ Subscribe to [`StatEvents`](/developer/events) and, whenever one of the source s
 StatEvents.register((player, stat, value) -> {
     if (!(player instanceof ServerPlayer serverPlayer)) return;
 
-    List<Identifier> sources = List.of(
+    List<ResourceLocation> sources = List.of(
         Stats.MINE_BLOCK.get(Blocks.STONE),      // example sources
         Stats.MINE_BLOCK.get(Blocks.DEEPSLATE)
     );
     if (!sources.contains(stat.getValue())) return;
 
     int total = 0;
-    for (Identifier id : sources) {
-        Stat<Identifier> s = Stats.CUSTOM.get(id); // adapt to the stat category you pool
+    for (ResourceLocation id : sources) {
+        Stat<ResourceLocation> s = Stats.CUSTOM.get(id); // adapt to the stat category you pool
         total += serverPlayer.getStats().getValue(s);
     }
 

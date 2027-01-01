@@ -12,12 +12,10 @@ import com.coolerpromc.experienceskills.entity.custom.ModThrownExperienceBottle;
 import com.coolerpromc.experienceskills.key.ModKeyMappings;
 import com.coolerpromc.experienceskills.platform.ServicesClient;
 import com.coolerpromc.experienceskills.platform.services.client.IClientRegistryHelper;
-import com.mojang.serialization.MapCodec;
-import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Objects;
 
@@ -31,7 +29,6 @@ public class ExperienceSkillsClient {
         init();
         initRenderer();
         initGuiLayer();
-        initItemTintSource();
     }
 
     public static void initRenderer(){
@@ -39,7 +36,7 @@ public class ExperienceSkillsClient {
             // Client registries reject one value under two ids, so every orb type gets its own provider instance.
             registerEntityRenderer(Objects.requireNonNull(ModEntities.byName(s)).id(), new EntityRendererProvider<ModExperienceOrb>() {
                 @Override
-                public EntityRenderer<ModExperienceOrb, ?> create(EntityRendererProvider.Context context) {
+                public EntityRenderer<ModExperienceOrb> create(EntityRendererProvider.Context context) {
                     return new ModExperienceOrbRenderer<>(context);
                 }
             });
@@ -51,20 +48,20 @@ public class ExperienceSkillsClient {
         registerGuiLayer(Constants.id("skills_experience_bar"), HudRenderer::extractSkillsExperienceBar);
     }
 
-    public static void initItemTintSource(){
-        registerItemTintSource(Constants.id("experience_bottle"), ExperienceBottleTintSource.MAP_CODEC);
-        registerItemTintSource(Constants.id("experience_bottle_border"), ExperienceBottleBorderTintSource.MAP_CODEC);
+    public static int bottleColor(net.minecraft.world.item.ItemStack stack, int layer){
+        return switch (layer) {
+            case 1 -> ExperienceBottleTintSource.calculate(stack);
+            case 2 -> ExperienceBottleBorderTintSource.calculate(stack);
+            default -> -1;
+        };
     }
 
-    private static void registerEntityRenderer(Identifier entityTypeId, EntityRendererProvider<?> provider){
+    private static void registerEntityRenderer(ResourceLocation entityTypeId, EntityRendererProvider<?> provider){
         ServicesClient.REGISTRY.registerEntityRenderer(entityTypeId, provider);
     }
 
-    private static void registerGuiLayer(Identifier id, IClientRegistryHelper.ModGuiLayer layer){
+    private static void registerGuiLayer(ResourceLocation id, IClientRegistryHelper.ModGuiLayer layer){
         ServicesClient.REGISTRY.registerGuiLayer(id, layer);
     }
 
-    private static void registerItemTintSource(Identifier id, MapCodec<? extends ItemTintSource> mapCodec){
-        ServicesClient.REGISTRY.registerItemTintSource(id, mapCodec);
-    }
 }

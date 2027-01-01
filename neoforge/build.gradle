@@ -27,7 +27,7 @@ dependencies{
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_version}+neoforge"
 
-    localRuntime("com.coolerpromc.mctest:mctest-neoforge-${minecraft_version}:26.4.0.1") { transitive = false }
+    localRuntime("com.coolerpromc.mctest:mctest-neoforge-${minecraft_version}:1.21.1.1") { transitive = false }
 }
 
 neoForge {
@@ -44,19 +44,19 @@ neoForge {
         }
         client {
             client()
-            gameDirectory = this.mkdir(this.file('runs/client'))
+            gameDirectory = this.mkdir(this.file('runs/1.21.1/client'))
         }
         data {
-            clientData()
-            gameDirectory = this.mkdir(this.file('runs/data'))
+            data()
+            gameDirectory = this.mkdir(this.file('runs/1.21.1/data'))
             // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
         server {
             server()
-            this.file('runs/server').createParentDirectories()
-            gameDirectory = this.mkdir(this.file('runs/server'))
+            this.file('runs/1.21.1/server').createParentDirectories()
+            gameDirectory = this.mkdir(this.file('runs/1.21.1/server'))
         }
     }
     mods {

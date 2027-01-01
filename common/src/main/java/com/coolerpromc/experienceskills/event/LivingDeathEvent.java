@@ -8,12 +8,12 @@ import com.coolerpromc.experienceskills.skill.SkillManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 
 public class LivingDeathEvent {
     public static void onLivingDeath(LivingEntity livingEntity, DamageSource damageSource){
         if (!(livingEntity instanceof ServerPlayer player) || player.isSpectator()) return;
-        if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+        if (player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
 
         for (ExperienceType type : ExperienceSkillsAPI.getEnabledTypes()){
             SkillsConfig config = type.getConfig();
@@ -28,7 +28,7 @@ public class LivingDeathEvent {
 
             SkillManager.setPoints(player, type, points - lost, false);
             if (dropped > 0){
-                ModExperienceOrb.award(player.level(), player.position(), dropped, type);
+                ModExperienceOrb.award(player.serverLevel(), player.position(), dropped, type);
             }
         }
     }

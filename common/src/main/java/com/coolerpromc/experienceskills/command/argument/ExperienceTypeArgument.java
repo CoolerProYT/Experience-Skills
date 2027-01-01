@@ -8,8 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.arguments.SerializableArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
@@ -19,9 +19,9 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
-public class ExperienceTypeArgument implements SerializableArgument.ContextFree<ExperienceType> {
+public class ExperienceTypeArgument implements ArgumentType<ExperienceType> {
     public static final ExperienceTypeArgument INSTANCE = new ExperienceTypeArgument();
-    public static final SerializableArgument.Type<ExperienceTypeArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    public static final SingletonArgumentInfo<ExperienceTypeArgument> TYPE = SingletonArgumentInfo.contextFree(() -> INSTANCE);
 
     private static final Dynamic2CommandExceptionType INVALID_ENUM = new Dynamic2CommandExceptionType(
         (found, constants) -> Component.translatableWithFallback("commands.experienceskills.arguments.enum.invalid", Language.getInstance().getOrDefault("commands.experienceskills.arguments.enum.invalid"), constants, found));
@@ -30,7 +30,7 @@ public class ExperienceTypeArgument implements SerializableArgument.ContextFree<
     }
 
     public static ArgumentType<ExperienceType> experienceType() {
-        return INSTANCE.toBrigadier();
+        return INSTANCE;
     }
 
     public static ExperienceType getExperienceType(final CommandContext<?> context, final String name){
@@ -41,10 +41,6 @@ public class ExperienceTypeArgument implements SerializableArgument.ContextFree<
         return ExperienceType.ALL.stream().filter(ExperienceType::isEnabled).filter(type -> !type.getSerializedName().equals("vanilla")).map(StringRepresentable::getSerializedName);
     }
 
-    @Override
-    public SerializableArgument.Type<ExperienceTypeArgument> type() {
-        return TYPE;
-    }
 
     @Override
     public ExperienceType parse(StringReader reader) throws CommandSyntaxException {
@@ -53,8 +49,8 @@ public class ExperienceTypeArgument implements SerializableArgument.ContextFree<
     }
 
     @Override
-    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
-        return SuggestionContext.suggest(names(), builder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(names(), builder);
     }
 
     @Override

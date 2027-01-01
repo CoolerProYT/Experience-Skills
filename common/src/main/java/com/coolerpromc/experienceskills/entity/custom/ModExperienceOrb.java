@@ -14,20 +14,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -56,7 +54,7 @@ public class ModExperienceOrb extends Entity {
     }
 
     @Override
-    protected Entity.@NonNull MovementEmission getMovementEmission() {
+    protected Entity.@NotNull MovementEmission getMovementEmission() {
         return Entity.MovementEmission.NONE;
     }
 
@@ -78,7 +76,7 @@ public class ModExperienceOrb extends Entity {
 
     @Override
     public void tick() {
-        if (this.firstTick && this.level().isClientSide()) {
+        if (this.firstTick && this.level().isClientSide) {
             this.firstTick = false;
         } else {
             super.tick();
@@ -100,17 +98,16 @@ public class ModExperienceOrb extends Entity {
             }
 
             this.followNearbyPlayer();
-            if (this.followingPlayer == null && !this.level().isClientSide() && colliding) {
+            if (this.followingPlayer == null && !this.level().isClientSide && colliding) {
                 boolean nextColliding = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
                 if (nextColliding) {
                     this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                    this.needsSync = true;
+                    this.hasImpulse = true;
                 }
             }
 
             double fallSpeed = this.getDeltaMovement().y;
             this.move(MoverType.SELF, this.getDeltaMovement());
-            this.applyEffectsFromBlocks();
             float friction = 0.98F;
             if (this.onGround()) {
                 friction = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
@@ -151,7 +148,7 @@ public class ModExperienceOrb extends Entity {
     }
 
     @Override
-    public @NonNull BlockPos getBlockPosBelowThatAffectsMyMovement() {
+    public @NotNull BlockPos getBlockPosBelowThatAffectsMyMovement() {
         return this.getOnPos(0.999999F);
     }
 
@@ -177,7 +174,7 @@ public class ModExperienceOrb extends Entity {
             amount -= newCount;
             if (!type.isEnabled() || tryMergeToExisting(level, pos, newCount, type, shareable)) continue;
 
-            ModExperienceOrb orb = ModEntities.byName(type.getSerializedName() + "_experience_orb").get().create(level, EntitySpawnReason.TRIGGERED);
+            ModExperienceOrb orb = ModEntities.byName(type.getSerializedName() + "_experience_orb").get().create(level);
             if (orb != null) {
                 orb.shareable = shareable;
                 orb.spawn(level, pos, roughDirection, newCount);
@@ -223,13 +220,8 @@ public class ModExperienceOrb extends Entity {
     }
 
     @Override
-    public final boolean hurtClient(@NonNull DamageSource source) {
-        return !this.isInvulnerableToBase(source);
-    }
-
-    @Override
-    public final boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
-        if (this.isInvulnerableToBase(source)) {
+    public boolean hurt(@NotNull DamageSource source, float damage) {
+        if (this.level().isClientSide || this.isInvulnerableTo(source)) {
             return false;
         } else {
             this.markHurt();
@@ -243,7 +235,7 @@ public class ModExperienceOrb extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag output) {
         output.putShort("Health", (short)this.health);
         output.putShort("Age", (short)this.age);
         output.putShort("Value", (short)this.getValue());
@@ -252,16 +244,16 @@ public class ModExperienceOrb extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        this.shareable = input.getBooleanOr("Shareable", true);
-        this.health = input.getShortOr("Health", (short)5);
-        this.age = input.getShortOr("Age", (short)0);
-        this.setValue(input.getShortOr("Value", (short)0));
-        this.count = input.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
+    protected void readAdditionalSaveData(CompoundTag input) {
+        this.shareable = !input.contains("Shareable") || input.getBoolean("Shareable");
+        this.health = input.contains("Health") ? input.getShort("Health") : 5;
+        this.age = input.getShort("Age");
+        this.setValue(input.getShort("Value"));
+        this.count = Math.max(1, input.getInt("Count"));
     }
 
     @Override
-    public void playerTouch(@NonNull Player player) {
+    public void playerTouch(@NotNull Player player) {
         if (player instanceof ServerPlayer serverPlayer && this.canAward() && !SkillManager.reachedMaxLevel(serverPlayer, this.experienceType)) {
             if (player.takeXpDelay == 0) {
                 player.takeXpDelay = 2;
@@ -280,7 +272,7 @@ public class ModExperienceOrb extends Entity {
     @Override
     public void handleEntityEvent(byte event){
         if (event == PICKUP_SOUND_EVENT){
-            if (this.level().isClientSide() && ModClientConfig.ORB_PICKUP_SOUNDS.get()){
+            if (this.level().isClientSide && ModClientConfig.ORB_PICKUP_SOUNDS.get()){
                 this.level().playLocalSound(this.getX(), this.getY(), this.getZ(),
                     SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.1F,
                     (this.random.nextFloat() - this.random.nextFloat()) * 0.35F + 0.9F, false);
@@ -357,22 +349,12 @@ public class ModExperienceOrb extends Entity {
     }
 
     @Override
-    public @NonNull SoundSource getSoundSource() {
+    public @NotNull SoundSource getSoundSource() {
         return SoundSource.AMBIENT;
     }
 
-    @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return LinearInterpolationHandler.create(this);
-    }
-
-    @Override
-    public MoveSimulationType getMoveSimulationType() {
-        return MoveSimulationType.SERVER_AND_CLIENT;
-    }
-
     public void spawn(ServerLevel level, Vec3 pos, Vec3 roughly, int value){
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             this.setYRot(this.random.nextFloat() * 360.0F);
             Vec3 randomMovement = new Vec3(
                 (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0

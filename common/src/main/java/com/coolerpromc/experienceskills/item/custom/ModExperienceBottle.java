@@ -5,14 +5,13 @@ import com.coolerpromc.experienceskills.data.component.ModDataComponents;
 import com.coolerpromc.experienceskills.entity.custom.ModThrownExperienceBottle;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ExperienceBottleItem;
@@ -25,7 +24,7 @@ public class ModExperienceBottle extends ExperienceBottleItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         level.playSound(
             null,
@@ -39,12 +38,14 @@ public class ModExperienceBottle extends ExperienceBottleItem {
         );
         if (level instanceof ServerLevel serverLevel) {
             ExperienceType experienceType = itemStack.get(ModDataComponents.EXPERIENCE_TYPE.get());
-            Projectile.spawnProjectileFromRotation((level1, entity, itemStack1) -> new ModThrownExperienceBottle(level1, entity, itemStack1, experienceType), serverLevel, itemStack, player, -20.0F, 0.7F, 1.0F);
+            var bottle = new ModThrownExperienceBottle(serverLevel, player, itemStack, experienceType);
+            bottle.shootFromRotation(player, player.getXRot(), player.getYRot(), -20.0F, 0.7F, 1.0F);
+            serverLevel.addFreshEntity(bottle);
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
         itemStack.consume(1, player);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide);
     }
 
     @Override
@@ -55,11 +56,10 @@ public class ModExperienceBottle extends ExperienceBottleItem {
 
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
-                                net.minecraft.world.item.component.TooltipDisplay display,
-                                java.util.function.Consumer<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, lines, flag);
+                                java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
         Integer stored = stack.get(ModDataComponents.STORED_XP.get());
-        if (stored != null) lines.accept(Component.translatable("item.experienceskills.experience_bottle.stored", stored)
+        if (stored != null) lines.add(Component.translatable("item.experienceskills.experience_bottle.stored", stored)
             .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 

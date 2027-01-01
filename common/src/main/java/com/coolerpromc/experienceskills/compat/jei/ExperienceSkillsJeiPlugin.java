@@ -10,11 +10,14 @@ import com.coolerpromc.experienceskills.config.value.WeightedStat;
 import com.coolerpromc.experienceskills.data.component.ModDataComponents;
 import com.coolerpromc.experienceskills.item.ModItems;
 import mezz.jei.api.IModPlugin;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
+import net.minecraft.world.item.ItemStack;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,13 +26,24 @@ import java.util.List;
 @JeiPlugin
 public class ExperienceSkillsJeiPlugin implements IModPlugin {
     @Override
-    public Identifier getPluginUid(){
+    public ResourceLocation getPluginUid(){
         return Constants.id("jei_plugin");
     }
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration){
-        registration.registerFromDataComponentTypes(ModItems.EXPERIENCE_BOTTLE.get(), ModDataComponents.EXPERIENCE_TYPE.get());
+        registration.registerSubtypeInterpreter(ModItems.EXPERIENCE_BOTTLE.get(), new ISubtypeInterpreter<ItemStack>() {
+            @Override
+            public Object getSubtypeData(ItemStack stack, UidContext context) {
+                return stack.get(ModDataComponents.EXPERIENCE_TYPE.get());
+            }
+
+            @Override
+            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                ExperienceType type = stack.get(ModDataComponents.EXPERIENCE_TYPE.get());
+                return type == null ? "" : type.getSerializedName();
+            }
+        });
     }
 
     @Override

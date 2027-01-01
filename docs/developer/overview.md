@@ -65,7 +65,7 @@ dependencies {
     compileOnly "com.coolerpromc.experienceskills:experienceskills-common-${minecraft_version}:${experienceskills_version}"
 
     // Fabric
-    compileOnly "com.coolerpromc.experienceskills:experienceskills-fabric-${minecraft_version}:${experienceskills_version}"
+    modCompileOnly "com.coolerpromc.experienceskills:experienceskills-fabric-${minecraft_version}:${experienceskills_version}"
 
     // NeoForge
     compileOnly "com.coolerpromc.experienceskills:experienceskills-neoforge-${minecraft_version}:${experienceskills_version}"
@@ -74,7 +74,7 @@ dependencies {
 
 ```properties
 # gradle.properties
-minecraft_version=26.3
+minecraft_version=1.21.1
 experienceskills_version=<latest>
 ```
 

@@ -12,7 +12,7 @@ public class NeoForgeKeyHelper implements IKeyHelper {
     public static final List<Lazy<KeyMapping>> mappings = new ArrayList<>();
 
     @Override
-    public KeyMapping registerMapping(String translationKey, InputConstants.Type type, int code, KeyMapping.Category category) {
+    public KeyMapping registerMapping(String translationKey, InputConstants.Type type, int code, String category) {
         Lazy<KeyMapping> mapping = Lazy.lazy(() -> new KeyMapping(translationKey, type, code, category));
         mappings.add(mapping);
         return mapping.get();

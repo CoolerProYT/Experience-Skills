@@ -7,7 +7,7 @@ import com.coolerpromc.experienceskills.config.ModGeneralConfig;
 import com.coolerpromc.experienceskills.config.value.Milestone;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,20 +22,20 @@ import java.util.Optional;
 import java.util.Set;
 
 public class SkillMilestones {
-    private static final Set<Identifier> WARNED = new HashSet<>();
+    private static final Set<ResourceLocation> WARNED = new HashSet<>();
 
 
     public static void apply(ServerPlayer player, ExperienceType type, int level){
         List<Milestone> milestones = type.getConfig().milestones();
         for (int i = 0; i < milestones.size(); i++){
             Milestone milestone = milestones.get(i);
-            Identifier modifierId = modifierId(type, i);
+            ResourceLocation modifierId = modifierId(type, i);
             boolean active = type.isEnabled() && level >= milestone.level();
 
-            milestone.attribute().flatMap(id -> lookup(BuiltInRegistries.ATTRIBUTE.get(id).map(h -> (Holder<Attribute>) h), id)).ifPresent(attribute -> {
+            milestone.attribute().flatMap(id -> lookup(BuiltInRegistries.ATTRIBUTE.getHolder(id).map(h -> (Holder<Attribute>) h), id)).ifPresent(attribute -> {
                 AttributeInstance instance = player.getAttribute(attribute);
                 if (instance == null){
-                    Identifier id = milestone.attribute().get();
+                    ResourceLocation id = milestone.attribute().get();
                     if (WARNED.add(id)){
                         Constants.LOGGER.warn("Skill milestone attribute {} does not exist on players (it may be a mob-only attribute); it will be ignored.", id);
                     }
@@ -48,7 +48,7 @@ public class SkillMilestones {
                 }
             });
 
-            milestone.effect().flatMap(id -> lookup(BuiltInRegistries.MOB_EFFECT.get(id).map(h -> (Holder<MobEffect>) h), id)).ifPresent(effect -> {
+            milestone.effect().flatMap(id -> lookup(BuiltInRegistries.MOB_EFFECT.getHolder(id).map(h -> (Holder<MobEffect>) h), id)).ifPresent(effect -> {
                 if (active){
                     grantEffect(player, effect, milestone.amplifier());
                 } else {
@@ -65,7 +65,7 @@ public class SkillMilestones {
         }
     }
 
-    private static Identifier modifierId(ExperienceType type, int index){
+    private static ResourceLocation modifierId(ExperienceType type, int index){
         return Constants.id(type.getSerializedName() + "_milestone_" + index);
     }
 
@@ -84,7 +84,7 @@ public class SkillMilestones {
         }
     }
 
-    private static <T> Optional<Holder<T>> lookup(Optional<Holder<T>> holder, Identifier id){
+    private static <T> Optional<Holder<T>> lookup(Optional<Holder<T>> holder, ResourceLocation id){
         if (holder.isEmpty() && WARNED.add(id)){
             Constants.LOGGER.warn("Skill milestone refers to unknown registry entry {}; it will be ignored.", id);
         }

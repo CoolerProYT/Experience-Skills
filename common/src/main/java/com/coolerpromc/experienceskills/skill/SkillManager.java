@@ -8,7 +8,7 @@ import com.coolerpromc.experienceskills.config.ModGeneralConfig;
 import com.coolerpromc.experienceskills.data.attachment.helper.AttachmentKey;
 import com.coolerpromc.experienceskills.platform.Services;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -73,7 +73,7 @@ public class SkillManager {
         Holder<Attribute> attribute = type.getAttributeHolder();
         AttributeInstance instance = attribute == null ? null : player.getAttribute(attribute);
         if (instance != null){
-            Identifier id = Constants.id(type.getSerializedName() + "_skill_bonus");
+            ResourceLocation id = Constants.id(type.getSerializedName() + "_skill_bonus");
             instance.removeModifier(id);
             if (type.isEnabled()){
                 instance.addOrUpdateTransientModifier(new AttributeModifier(id, type.bonusForLevel(level), type.operation()));
@@ -99,7 +99,7 @@ public class SkillManager {
         int whole = (int) Math.floor(exact);
         double remainder = exact - whole;
 
-        for (ServerPlayer other : collector.level().getPlayers(p -> p != collector && !p.isSpectator() && p.isAlive() && p.distanceToSqr(collector) <= radius * radius)){
+        for (ServerPlayer other : collector.serverLevel().getPlayers(p -> p != collector && !p.isSpectator() && p.isAlive() && p.distanceToSqr(collector) <= radius * radius)){
             int shared = whole + (other.getRandom().nextDouble() < remainder ? 1 : 0);
             if (shared > 0 && !reachedMaxLevel(other, type)){
                 addPoints(other, type, shared, true);

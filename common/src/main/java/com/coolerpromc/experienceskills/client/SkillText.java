@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +20,7 @@ public class SkillText {
         return Component.translatableWithFallback("skill.experienceskills." + type.getSerializedName(), prettify(type.getSerializedName()));
     }
 
-    public static MutableComponent statName(Identifier stat){
+    public static MutableComponent statName(ResourceLocation stat){
         return Component.translatableWithFallback("stat." + stat.toString().replace(':', '.'), prettify(stat.getPath()));
     }
 
@@ -33,16 +33,16 @@ public class SkillText {
 
     public static MutableComponent milestone(Milestone milestone){
         if (milestone.effect().isPresent()){
-            Identifier id = milestone.effect().get();
-            MutableComponent name = BuiltInRegistries.MOB_EFFECT.get(id).map(h -> h.value().getDisplayName().copy()).orElse(Component.literal(id.toString()));
+            ResourceLocation id = milestone.effect().get();
+            MutableComponent name = BuiltInRegistries.MOB_EFFECT.getHolder(id).map(h -> h.value().getDisplayName().copy()).orElse(Component.literal(id.toString()));
             if (milestone.amplifier() > 0){
                 name.append(" ").append(Component.translatable("enchantment.level." + (milestone.amplifier() + 1)));
             }
             return name;
         }
 
-        Identifier id = milestone.attribute().orElseThrow();
-        MutableComponent name = BuiltInRegistries.ATTRIBUTE.get(id).map(h -> Component.translatable(h.value().getDescriptionId())).orElse(Component.literal(id.toString()));
+        ResourceLocation id = milestone.attribute().orElseThrow();
+        MutableComponent name = BuiltInRegistries.ATTRIBUTE.getHolder(id).map(h -> Component.translatable(h.value().getDescriptionId())).orElse(Component.literal(id.toString()));
         return Component.literal(formatAmount(milestone.amount(), milestone.operation()) + " ").append(name);
     }
 

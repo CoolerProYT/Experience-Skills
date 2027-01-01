@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Experience Skills
   text: Level up skills as you play
-  tagline: Every action trains a skill, every skill buffs an attribute. Fully configurable, and extendable by other mods. For Minecraft 26.1+ on Fabric and NeoForge.
+  tagline: Every action trains a skill, every skill buffs an attribute. Fully configurable, and extendable by other mods. For Minecraft 1.21.1 on Fabric and NeoForge.
   image:
     src: /logo.png
     alt: Experience Skills

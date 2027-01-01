@@ -25,7 +25,7 @@ Each file has three top-level keys:
 ```json
 {
   "name": "rancher",
-  "attribute": "minecraft:max_health",
+  "attribute": "minecraft:generic.max_health",
   "defaultConfig": {
     "enabled": true,
     "incrementPerLevel": 0.04,

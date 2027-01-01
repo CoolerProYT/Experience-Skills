@@ -12,18 +12,15 @@ import com.coolerpromc.experienceskills.key.ModKeyMappings;
 import com.coolerpromc.experienceskills.platform.Services;
 import com.coolerpromc.experienceskills.skill.SkillManager;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
@@ -63,10 +60,10 @@ public class SkillsScreen extends Screen {
             int cycleWidth = (this.listWidth() - amountWidth - buttonWidth - gap * 3) / 2;
             int x = left;
 
-            this.fromButton = this.addRenderableWidget(CycleButton.builder(SkillText::skillName, this.skills.get(0)).withValues(this.skills).displayOnlyValue()
+            this.fromButton = this.addRenderableWidget(CycleButton.<ExperienceType>builder(SkillText::skillName).withInitialValue(this.skills.get(0)).withValues(this.skills).displayOnlyValue()
                 .create(x, footerTop, cycleWidth, 20, Component.translatable("screen.experienceskills.transfer.from")));
             x += cycleWidth + gap;
-            this.toButton = this.addRenderableWidget(CycleButton.builder(SkillText::skillName, this.skills.get(1)).withValues(this.skills).displayOnlyValue()
+            this.toButton = this.addRenderableWidget(CycleButton.<ExperienceType>builder(SkillText::skillName).withInitialValue(this.skills.get(1)).withValues(this.skills).displayOnlyValue()
                 .create(x, footerTop, cycleWidth, 20, Component.translatable("screen.experienceskills.transfer.to")));
             x += cycleWidth + gap;
             this.amountBox = this.addRenderableWidget(new EditBox(this.font, x, footerTop, amountWidth, 20, Component.translatable("screen.experienceskills.transfer.amount")));
@@ -79,7 +76,7 @@ public class SkillsScreen extends Screen {
 
         if (!this.skills.isEmpty()) {
             int chooserWidth = this.listWidth() - 104;
-            this.bottleSkill = this.addRenderableWidget(CycleButton.builder(SkillText::skillName, this.skills.getFirst())
+            this.bottleSkill = this.addRenderableWidget(CycleButton.<ExperienceType>builder(SkillText::skillName).withInitialValue(this.skills.getFirst())
                 .withValues(this.skills).displayOnlyValue()
                 .create(left, this.height - 50, chooserWidth, 20, Component.translatable("screen.experienceskills.bottle.skill")));
             this.addRenderableWidget(Button.builder(Component.translatable("screen.experienceskills.bottle"), b -> {
@@ -122,17 +119,15 @@ public class SkillsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics){
-        super.extractRenderState(graphics);
-        int mouseX = graphics.mouseX();
-        int mouseY = graphics.mouseY();
-        graphics.centeredText(this.font, this.title, this.width / 2, 12, -1);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick){
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, -1);
 
         LocalPlayer player = this.minecraft.player;
         if (player == null) return;
 
         if (this.skills.isEmpty()){
-            graphics.centeredText(this.font, Component.translatable("screen.experienceskills.empty"), this.width / 2, LIST_TOP + 20, 0xFFAAAAAA);
+            graphics.drawCenteredString(this.font, Component.translatable("screen.experienceskills.empty"), this.width / 2, LIST_TOP + 20, 0xFFAAAAAA);
             return;
         }
 
@@ -164,13 +159,13 @@ public class SkillsScreen extends Screen {
         }
 
         if (hovered != null){
-            graphics.setTooltipForNextFrame(this.tooltip(player, hovered), mouseX, mouseY);
+            graphics.renderTooltip(this.font, this.tooltip(player, hovered), mouseX, mouseY);
         }
     }
 
-    private void extractRow(GuiGraphicsExtractor graphics, LocalPlayer player, ExperienceType type, Integer awardProgress, int x, int y, int width, boolean hovered){
+    private void extractRow(GuiGraphics graphics, LocalPlayer player, ExperienceType type, Integer awardProgress, int x, int y, int width, boolean hovered){
         SkillsConfig config = type.getConfig();
-        int color = ARGB.color(0xFF, type.color());
+        int color = (0xFF000000 | type.color());
         int level = SkillManager.getLevel(player, type);
         int into = SkillManager.getPointsIntoLevel(player, type);
         int needed = type.pointsForNextLevel(level);
@@ -178,17 +173,17 @@ public class SkillsScreen extends Screen {
 
         graphics.fill(x, y + 1, x + width, y + ROW_HEIGHT - 1, hovered ? 0x60FFFFFF : 0x40000000);
         if (type == HudRenderer.currentType){
-            graphics.outline(x, y + 1, width, ROW_HEIGHT - 2, color);
+            graphics.renderOutline(x, y + 1, width, ROW_HEIGHT - 2, color);
         }
-        graphics.fakeItem(SkillText.icon(type), x + 4, y + 6);
+        graphics.renderFakeItem(SkillText.icon(type), x + 4, y + 6);
 
         int textX = x + 26;
         int right = x + width - 6;
-        graphics.text(this.font, SkillText.skillName(type), textX, y + 4, color);
+        graphics.drawString(this.font, SkillText.skillName(type), textX, y + 4, color);
         Component levelText = maxed
             ? Component.translatable("screen.experienceskills.level_max", level)
             : Component.translatable("screen.experienceskills.level", level, type.getMaxLevel());
-        graphics.text(this.font, levelText, right - this.font.width(levelText), y + 4, -1);
+        graphics.drawString(this.font, levelText, right - this.font.width(levelText), y + 4, -1);
 
         int barTop = y + 15;
         int barRight = right;
@@ -196,10 +191,10 @@ public class SkillsScreen extends Screen {
         graphics.fill(textX, barTop, barRight, barTop + 4, 0xFF1A1A1A);
         graphics.fill(textX, barTop, textX + (int) ((barRight - textX) * fraction), barTop + 4, color);
 
-        graphics.text(this.font, SkillText.bonus(type, level), textX, y + 22, 0xFFC0C0C0);
+        graphics.drawString(this.font, SkillText.bonus(type, level), textX, y + 22, 0xFFC0C0C0);
         if (!maxed){
             Component points = Component.translatable("screen.experienceskills.points", into, needed);
-            graphics.text(this.font, points, right - this.font.width(points), y + 22, 0xFFC0C0C0);
+            graphics.drawString(this.font, points, right - this.font.width(points), y + 22, 0xFFC0C0C0);
         }
 
         MutableComponent footer = Component.empty();
@@ -212,7 +207,7 @@ public class SkillsScreen extends Screen {
         });
         List<FormattedCharSequence> lines = this.font.split(footer, right - textX);
         if (!lines.isEmpty()){
-            graphics.text(this.font, lines.getFirst(), textX, y + 32, 0xFF808080);
+            graphics.drawString(this.font, lines.getFirst(), textX, y + 32, 0xFF808080);
         }
     }
 
@@ -273,12 +268,12 @@ public class SkillsScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick){
-        if (super.mouseClicked(event, doubleClick)) return true;
+    public boolean mouseClicked(double mouseX, double mouseY, int button){
+        if (super.mouseClicked(mouseX, mouseY, button)) return true;
 
         int left = this.listLeft();
-        if (event.x() >= left && event.x() < left + this.listWidth() && event.y() >= LIST_TOP && event.y() < this.listBottom()){
-            int index = (int) ((event.y() - LIST_TOP + this.scroll) / ROW_HEIGHT);
+        if (mouseX >= left && mouseX < left + this.listWidth() && mouseY >= LIST_TOP && mouseY < this.listBottom()){
+            int index = (int) ((mouseY - LIST_TOP + this.scroll) / ROW_HEIGHT);
             if (index >= 0 && index < this.skills.size()){
                 ExperienceType type = this.skills.get(index);
                 HudRenderer.currentType = HudRenderer.currentType == type ? ExperienceType.VANILLA : type;
@@ -289,12 +284,12 @@ public class SkillsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event){
-        if (ModKeyMappings.OPEN_SKILLS_SCREEN.matches(event) && !(this.getFocused() instanceof EditBox)){
+    public boolean keyPressed(int key, int scan, int modifiers){
+        if (ModKeyMappings.OPEN_SKILLS_SCREEN.matches(key, scan) && !(this.getFocused() instanceof EditBox)){
             this.onClose();
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scan, modifiers);
     }
 
     @Override

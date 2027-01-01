@@ -17,7 +17,7 @@ public final class SkillBottleLoot {
         "chests/desert_pyramid", "chests/jungle_temple", "chests/stronghold_library", "chests/ancient_city");
 
     public static void add(Container container, Level level, ResourceKey<LootTable> lootTableKey, long seed) {
-        var id = lootTableKey.identifier();
+        var id = lootTableKey.location();
         if (!id.getNamespace().equals("minecraft") || !EXPERIENCE_SKILLS_CHESTS.contains(id.getPath())) return;
         double chance = ModGeneralConfig.BOTTLE_LOOT_CHANCE.get();
         if (chance <= 0) return;

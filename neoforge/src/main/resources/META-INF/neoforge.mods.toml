@@ -30,6 +30,6 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId    = "coolerconfig"
 type     = "required"
-versionRange = "[26.1.2.0,)"
+versionRange = "[${cooler_config_version},)"
 ordering = "AFTER"
 side     = "BOTH"

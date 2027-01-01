@@ -2,10 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.coolerpromc.experienceskills.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractArrowMixin",
     "AnimalMixin",
+    "PotionBrewingMixin",
     "BlockDropsMixin",
     "CommonPlayerMixin",
     "FishingHookMixin",

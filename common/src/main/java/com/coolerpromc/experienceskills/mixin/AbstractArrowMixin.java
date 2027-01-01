@@ -4,7 +4,7 @@ import com.coolerpromc.experienceskills.attribute.ModAttributes;
 import com.coolerpromc.experienceskills.stat.ModStats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +24,7 @@ public abstract class AbstractArrowMixin {
 
     @ModifyArg(
         method = "onHitEntity",
-        at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D", ordinal = 0),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(DDD)D", ordinal = 0),
         index = 0
     )
     private double scaleArrowDamage(double damage){

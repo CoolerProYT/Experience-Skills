@@ -2,7 +2,7 @@ package com.coolerpromc.experienceskills.config.value;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 public enum BonusScaling implements StringRepresentable {
     LINEAR("linear"),
@@ -28,7 +28,7 @@ public enum BonusScaling implements StringRepresentable {
     }
 
     @Override
-    public @NonNull String getSerializedName(){
+    public @NotNull String getSerializedName(){
         return name;
     }
 }

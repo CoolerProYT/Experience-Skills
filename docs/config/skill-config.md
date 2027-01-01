@@ -112,7 +112,7 @@ A milestone grants a perk once the skill reaches `level`, and keeps it while the
   // A permanent potion effect; amplifier 0 is level I.
   { "level": 50, "effect": "minecraft:dolphins_grace", "amplifier": 0 },
   // An extra attribute modifier, with the same operations as the skill's own bonus.
-  { "level": 75, "attribute": "minecraft:step_height", "amount": 0.5, "operation": "add_value" }
+  { "level": 75, "attribute": "minecraft:generic.step_height", "amount": 0.5, "operation": "add_value" }
 ]
 ```
 

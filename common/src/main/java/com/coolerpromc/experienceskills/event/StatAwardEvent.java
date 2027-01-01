@@ -10,7 +10,7 @@ import com.coolerpromc.experienceskills.skill.SkillManager;
 import com.coolerpromc.experienceskills.entity.custom.ModExperienceOrb;
 import com.coolerpromc.experienceskills.stat.ModStats;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
@@ -19,9 +19,9 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 
 public class StatAwardEvent {
-    private static final List<Identifier> MOVEMENT_STATS = List.of(Stats.WALK_ONE_CM, Stats.SPRINT_ONE_CM, Stats.CROUCH_ONE_CM);
-    private static final List<Identifier> WATER_MOVEMENT_STATS = List.of(Stats.WALK_ON_WATER_ONE_CM, Stats.WALK_UNDER_WATER_ONE_CM, Stats.SWIM_ONE_CM);
-    private static final List<Identifier> BLOCK_INTERACTED_STATS = List.of(ModStats.BLOCK_BROKEN.get(), ModStats.BLOCK_PLACED.get());
+    private static final List<ResourceLocation> MOVEMENT_STATS = List.of(Stats.WALK_ONE_CM, Stats.SPRINT_ONE_CM, Stats.CROUCH_ONE_CM);
+    private static final List<ResourceLocation> WATER_MOVEMENT_STATS = List.of(Stats.WALK_ON_WATER_ONE_CM, Stats.WALK_UNDER_WATER_ONE_CM, Stats.SWIM_ONE_CM);
+    private static final List<ResourceLocation> BLOCK_INTERACTED_STATS = List.of(ModStats.BLOCK_BROKEN.get(), ModStats.BLOCK_PLACED.get());
 
     public static void onStatsAward(Player entity, Stat<?> stat, int value){
         StatEvents.SUBSCRIBERS.forEach(e -> e.onAward(entity, stat, value));
@@ -43,7 +43,7 @@ public class StatAwardEvent {
                 combineStat(stat, value, player, ModStats.BLOCK_INTERACTED.get(), BLOCK_INTERACTED_STATS);
             }
 
-            if (!(stat.getValue() instanceof Identifier changed) || stat.getType() != Stats.CUSTOM) return;
+            if (!(stat.getValue() instanceof ResourceLocation changed) || stat.getType() != Stats.CUSTOM) return;
 
             int previous = player.getStats().getValue(stat);
             if (value <= previous) return;
@@ -64,13 +64,13 @@ public class StatAwardEvent {
                     SkillManager.addPoints(player, type, amount, true);
                     SkillManager.shareWithNearby(player, type, amount);
                 } else {
-                    ModExperienceOrb.award(player.level(), player.position(), amount, type);
+                    ModExperienceOrb.award(player.serverLevel(), player.position(), amount, type);
                 }
             }
         }
     }
 
-    public static double weightedProgress(ServerPlayer player, SkillsConfig config, Identifier changed, int changedValue){
+    public static double weightedProgress(ServerPlayer player, SkillsConfig config, ResourceLocation changed, int changedValue){
         double total = 0;
         for (WeightedStat source : config.allStats()){
             int v = source.stat().equals(changed) ? changedValue : storedValue(player, source.stat());
@@ -87,15 +87,15 @@ public class StatAwardEvent {
         return total;
     }
 
-    private static int storedValue(ServerPlayer player, Identifier id){
-        Identifier registered = BuiltInRegistries.CUSTOM_STAT.getValue(id);
+    private static int storedValue(ServerPlayer player, ResourceLocation id){
+        ResourceLocation registered = BuiltInRegistries.CUSTOM_STAT.get(id);
         return registered == null ? 0 : player.getStats().getValue(Stats.CUSTOM.get(registered));
     }
 
-    private static void combineStat(Stat<?> stat, int value, ServerPlayer player, Identifier statId, List<Identifier> list){
+    private static void combineStat(Stat<?> stat, int value, ServerPlayer player, ResourceLocation statId, List<ResourceLocation> list){
         int totalCm = 0;
-        for (Identifier id : list){
-            Stat<Identifier> movement = Stats.CUSTOM.get(id);
+        for (ResourceLocation id : list){
+            Stat<ResourceLocation> movement = Stats.CUSTOM.get(id);
             totalCm += movement.equals(stat) ? value : player.getStats().getValue(movement);
         }
 

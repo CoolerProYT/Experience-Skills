@@ -2,39 +2,16 @@ package com.coolerpromc.experienceskills.mixin;
 
 import com.coolerpromc.experienceskills.client.hud.HudRenderer;
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
-import net.minecraft.client.gui.contextualbar.ContextualBar;
+import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Hud.class)
+@Mixin(Gui.class)
 public abstract class HudMixin {
-    @WrapWithCondition(
-        method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
-        )
-    )
-    private boolean wrapExtractBackground(ContextualBar instance, GuiGraphicsExtractor graphics) {
-        return shouldRender();
-    }
-
-    @WrapWithCondition(
-        method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"
-        )
-    )
-    private static boolean wrapExtractExpLevel(GuiGraphicsExtractor graphics, Font font, int experienceLevel) {
-        return shouldRender();
-    }
-
-    private static boolean shouldRender() {
-        return HudRenderer.shouldRender(ExperienceType.VANILLA);
+    @Inject(method = {"renderExperienceBar", "renderExperienceLevel"}, at = @At("HEAD"), cancellable = true)
+    private void experienceSkills$hideVanilla(CallbackInfo ci) {
+        if (!HudRenderer.shouldRender(ExperienceType.VANILLA)) ci.cancel();
     }
 }

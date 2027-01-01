@@ -19,10 +19,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(Player.class)
 public abstract class CommonPlayerMixin {
     @WrapOperation(
-        method = {
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"
-        },
+        method = {"getDestroySpeed", "getDigSpeed"},
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D",
@@ -54,10 +51,7 @@ public abstract class CommonPlayerMixin {
     }
 
     @ModifyConstant(
-        method = {
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"
-        },
+        method = {"getDestroySpeed", "getDigSpeed"},
         constant = @Constant(floatValue = 5.0F)
     )
     private float modifyOffGroundPenalty(float original) {

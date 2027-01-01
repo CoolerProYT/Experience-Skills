@@ -57,7 +57,7 @@ public class ClientSkillState {
             int level = SkillManager.getLevel(player, type);
             Integer previous = LAST_LEVELS.put(type, level);
             if (announce && previous != null && level > previous){
-                SkillLevelUpToast.show(minecraft.gui.toastManager(), type, level);
+                SkillLevelUpToast.show(minecraft.getToasts(), type, level);
             }
         }
     }
