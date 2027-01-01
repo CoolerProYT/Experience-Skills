@@ -1,6 +1,3 @@
-## 26.3.0.8
-### Added
-- General config option `directXp` (off by default) to add experience earned from actions straight to the skill instead of spawning orbs.
-
+## 26.4.0.1
 ### Fixed
-- Skill experience orbs no longer set off sculk sensors.
+- Aquaculture 2 rods now apply the Fishing Luck bonus and count successful catches toward Fishing Luck XP, including when Starcatcher is installed.
